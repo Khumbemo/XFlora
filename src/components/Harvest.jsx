@@ -5,6 +5,7 @@ import { fmtDate, toISODate, monthName } from '../lib/recommend.js';
 import { monthSummary, fmtMoney, entryTotal } from '../lib/harvest.js';
 import { uid } from '../lib/store.js';
 import { useT } from '../i18n/index.jsx';
+import YearReport from './YearReport.jsx';
 
 // Harvest & sales log: record stems cut and sold per flower, see monthly totals.
 export default function Harvest({ plan, harvests, setHarvests, settings }) {
@@ -15,6 +16,7 @@ export default function Harvest({ plan, harvests, setHarvests, settings }) {
   const cutting = plan.find((p) => p.status === 'harvesting');
   const [form, setForm] = useState({ date: toISODate(now), flowerId: cutting?.flowerId || FLOWERS_AZ[0].id, cut: '', sold: '', price: '', note: '' });
   const [err, setErr] = useState('');
+  const [period, setPeriod] = useState('month');
   const sum = useMemo(() => monthSummary(harvests, view.y, view.m), [harvests, view]);
   const max = Math.max(1, ...sum.byFlower.map((r) => r.cut));
 
@@ -29,12 +31,13 @@ export default function Harvest({ plan, harvests, setHarvests, settings }) {
     setForm((f) => ({ ...f, cut: '', sold: '', note: '' }));
     const [y, m] = form.date.split('-').map(Number);
     setView({ y, m: m - 1 });
+    setPeriod('month');
   }
   const remove = (id) => { if (window.confirm(t('h.confirmDelete'))) setHarvests((h) => h.filter((x) => x.id !== id)); };
 
   return (
     <div className="stack">
-      <div className="card">
+      <div className="card no-print">
         <h3><Scissors size={18} /> {t('h.log')}</h3>
         <div className="form">
           <label>{t('h.date')}<input type="date" {...field('date')} /></label>
@@ -52,6 +55,12 @@ export default function Harvest({ plan, harvests, setHarvests, settings }) {
         <button className="btn" onClick={add}><Plus size={18} /> {t('h.add')}</button>
       </div>
 
+      <div className="seg no-print">
+        <button className={period === 'month' ? 'on' : ''} onClick={() => setPeriod('month')}>{t('report.month')}</button>
+        <button className={period === 'year' ? 'on' : ''} onClick={() => setPeriod('year')}>{t('report.year')}</button>
+      </div>
+
+      {period === 'year' ? <YearReport harvests={harvests} settings={settings} /> : (<>
       <div className="card month-nav">
         <button className="icon-btn round" aria-label={t('h.prev')} onClick={() => shift(-1)}><ChevronLeft size={18} /></button>
         <strong>{monthName(view.m)} {view.y}</strong>
@@ -101,6 +110,7 @@ export default function Harvest({ plan, harvests, setHarvests, settings }) {
       ) : (
         <div className="empty-state"><Flower2 size={36} strokeWidth={1.5} /><p>{t('h.empty')}</p></div>
       )}
+      </>)}
     </div>
   );
 }

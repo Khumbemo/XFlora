@@ -83,13 +83,17 @@ function Gate({ settings, setSettings }) {
 function Shell({ settings, setSettings }) {
   const t = useT();
   const [tab, setTab] = useState('today');
+  const [sub, setSub] = useState(null);
   const [plan, setPlan] = useStored('plan', []);
   const [notes, setNotes] = useStored('notes', []);
   const [harvests, setHarvests] = useStored('harvests', []);
+  const [beds, setBeds] = useStored('beds', []);
+  const [stock, setStock] = useStored('stock', []);
+  const [orders, setOrders] = useStored('orders', []);
   const theme = resolveTheme(settings.theme, settings.hemisphere, settings.customWallpaper);
 
-  const addPlanting = (flowerId, plantDate = toISODate(new Date()), bed = '') =>
-    setPlan((p) => [...p, { id: uid(), flowerId, plantDate, bed, notes: '', status: 'planned' }]);
+  const addPlanting = (flowerId, plantDate = toISODate(new Date()), bed = '', qty = 0) =>
+    setPlan((p) => [...p, { id: uid(), flowerId, plantDate, bed, qty, notes: '', status: 'planned' }]);
 
   const addNote = (note) =>
     setNotes((n) => [{ id: uid(), date: new Date().toISOString(), ...note }, ...n]);
@@ -102,8 +106,8 @@ function Shell({ settings, setSettings }) {
     return () => clearInterval(id);
   }, [plan, settings.notify, t]);
 
-  const go = (id) => { setTab(id); window.scrollTo(0, 0); };
-  const shared = { settings, setSettings, harvests, setHarvests, plan, setPlan, notes, setNotes, addPlanting, addNote, goTo: go, theme };
+  const go = (id, view = null) => { setTab(id); setSub(view); window.scrollTo(0, 0); };
+  const shared = { settings, setSettings, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, plan, setPlan, notes, setNotes, addPlanting, addNote, goTo: go, theme };
 
   return (
     <div className="app" style={{ ...theme.vars, '--wallpaper': `url(${theme.wallpaper})` }}>
@@ -126,13 +130,14 @@ function Shell({ settings, setSettings }) {
       <main className="content">
         {tab === 'today' && <Today {...shared} />}
         {tab === 'identify' && <Identify {...shared} />}
-        {tab === 'plan' && <Plan {...shared} />}
+        {tab === 'plan' && <Plan key={sub || 'plan'} initialView={sub} {...shared} />}
         {tab === 'gallery' && <Gallery {...shared} />}
         {tab === 'notes' && <Notes {...shared} />}
         {tab === 'threats' && <Threats {...shared} />}
         {tab === 'help' && <Help goTo={go} />}
         {tab === 'settings' && (
           <Settings settings={settings} setSettings={setSettings} plan={plan} notes={notes} harvests={harvests} setHarvests={setHarvests}
+            beds={beds} setBeds={setBeds} stock={stock} setStock={setStock} orders={orders} setOrders={setOrders}
             setPlan={setPlan} setNotes={setNotes} theme={theme} goTo={go} />
         )}
       </main>

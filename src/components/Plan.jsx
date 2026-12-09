@@ -1,15 +1,30 @@
 import { useMemo, useState } from 'react';
-import { Plus, Trash2, ArrowRight, Sprout, Scissors } from 'lucide-react';
+import { Plus, Trash2, ArrowRight, Sprout, Scissors, LayoutGrid, Package, ClipboardList, TriangleAlert } from 'lucide-react';
 import Harvest from './Harvest.jsx';
+import Beds from './Beds.jsx';
+import Stock from './Stock.jsx';
+import Orders from './Orders.jsx';
+import { bedNames, stockStatus } from '../lib/farm.js';
 import { FLOWERS, FLOWERS_AZ, byId } from '../data/flowers.js';
 import { addDays, fmtDate, toISODate, followOnSuggestions } from '../lib/recommend.js';
 import { useT } from '../i18n/index.jsx';
 
 const STATUSES = ['planned', 'sown', 'growing', 'harvesting', 'done'];
 
-export default function Plan({ settings, plan, setPlan, addPlanting, harvests, setHarvests }) {
+const VIEWS = [
+  { id: 'plantings', key: 'h.tabPlantings', Icon: Sprout },
+  { id: 'beds', key: 'beds.tab', Icon: LayoutGrid },
+  { id: 'stock', key: 'stock.tab', Icon: Package },
+  { id: 'orders', key: 'orders.tab', Icon: ClipboardList },
+  { id: 'harvest', key: 'h.tabHarvest', Icon: Scissors },
+];
+
+export default function Plan({ settings, plan, setPlan, addPlanting, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, initialView }) {
   const t = useT();
-  const [view, setView] = useState('plantings');
+  const [view, setView] = useState(VIEWS.some((v) => v.id === initialView) ? initialView : 'plantings');
+  const [qty, setQty] = useState('');
+  const bedList = useMemo(() => bedNames(beds, plan), [beds, plan]);
+  const short = useMemo(() => new Set(stockStatus(stock, plan).filter((r) => r.short).map((r) => r.flowerId)), [stock, plan]);
   const [flowerId, setFlowerId] = useState(FLOWERS[0].id);
   const [date, setDate] = useState(toISODate(new Date()));
   const [bed, setBed] = useState('');
@@ -34,12 +49,17 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
         <p>{t('plan.sub')}</p>
       </div>
 
-      <div className="seg">
-        <button className={view === 'plantings' ? 'on' : ''} onClick={() => setView('plantings')}><Sprout size={17} /> {t('h.tabPlantings')}</button>
-        <button className={view === 'harvest' ? 'on' : ''} onClick={() => setView('harvest')}><Scissors size={17} /> {t('h.tabHarvest')}</button>
+      <div className="seg scroll no-print" role="tablist">
+        {VIEWS.map(({ id, key, Icon }) => (
+          <button key={id} role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}><Icon size={17} /> {t(key)}</button>
+        ))}
       </div>
 
-      {view === 'harvest' ? <Harvest plan={plan} harvests={harvests} setHarvests={setHarvests} settings={settings} /> : (<>
+      {view === 'harvest' && <Harvest plan={plan} harvests={harvests} setHarvests={setHarvests} settings={settings} />}
+      {view === 'beds' && <Beds beds={beds} setBeds={setBeds} plan={plan} setPlan={setPlan} settings={settings} addPlanting={addPlanting} />}
+      {view === 'stock' && <Stock stock={stock} setStock={setStock} plan={plan} />}
+      {view === 'orders' && <Orders orders={orders} setOrders={setOrders} plan={plan} settings={settings} />}
+      {view === 'plantings' && (<>
 
       <div className="card">
         <h3>{t('plan.add')}</h3>
@@ -53,10 +73,14 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
           <label>{t('plan.bed')}
-            <input value={bed} placeholder={t('plan.bedPh')} onChange={(e) => setBed(e.target.value)} />
+            <input value={bed} list="bed-names" placeholder={t('plan.bedPh')} onChange={(e) => setBed(e.target.value)} />
+            <datalist id="bed-names">{bedList.map((b) => <option key={b} value={b} />)}</datalist>
+          </label>
+          <label>{t('plan.qty')}
+            <input type="number" min="0" inputMode="numeric" value={qty} placeholder={t('plan.qtyPh')} onChange={(e) => setQty(e.target.value)} />
           </label>
         </div>
-        <button className="btn" onClick={() => { addPlanting(flowerId, date, bed); setBed(''); }}><Plus size={18} /> {t('common.add')}</button>
+        <button className="btn" onClick={() => { addPlanting(flowerId, date, bed.trim(), Math.max(0, Math.round(Number(qty) || 0))); setBed(''); setQty(''); }}><Plus size={18} /> {t('common.add')}</button>
       </div>
 
       <div className="row">
@@ -79,13 +103,16 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
                 <div className="grow">
                   <strong>{f.name}</strong> <span className="badge">{t(`status.${p.status}`)}</span>
                   <div className="muted small">
-                    {p.bed && <>{p.bed} · </>}{t('plan.planted', { date: fmtDate(p.plantDate) })} · {t('plan.firstCut', { date: fmtDate(addDays(p.plantDate, f.daysToBloom)) })}
+                    {p.bed && <>{p.bed} · </>}{p.qty > 0 && <>{t('plan.qtyN', { n: p.qty })} · </>}{t('plan.planted', { date: fmtDate(p.plantDate) })} · {t('plan.firstCut', { date: fmtDate(addDays(p.plantDate, f.daysToBloom)) })}
                   </div>
                 </div>
                 <select value={p.status} aria-label="Status" onChange={(e) => update(p.id, { status: e.target.value })}>
                   {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
                 </select>
               </div>
+              {p.status === 'planned' && p.qty > 0 && short.has(p.flowerId) && (
+                <div className="small warn-text"><TriangleAlert size={14} /> {t('stock.plantingShort')}</div>
+              )}
               <textarea rows="2" placeholder={t('plan.notesPh')} value={p.notes} onChange={(e) => update(p.id, { notes: e.target.value })} />
               {fo && (
                 <div className="small">

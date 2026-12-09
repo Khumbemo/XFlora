@@ -3,6 +3,8 @@ import { ChevronLeft, ChevronRight, Lightbulb, Plus, Check, ScanLine, ArrowRight
 import { recommend, yearCalendar, fmtDate, toISODate, monthName } from '../lib/recommend.js';
 import { useT } from '../i18n/index.jsx';
 import Reminders from './Reminders.jsx';
+import Weather from './Weather.jsx';
+import OrdersSoon from './OrdersSoon.jsx';
 
 function weekdayNames() {
   // Monday-first short weekday names in the current locale.
@@ -46,7 +48,7 @@ function MonthGrid({ selected, onSelect, plan }) {
   );
 }
 
-export default function Today({ settings, setSettings, plan, setPlan, addPlanting, goTo }) {
+export default function Today({ settings, setSettings, plan, setPlan, addPlanting, goTo, orders }) {
   const t = useT();
   const [date, setDate] = useState(() => new Date());
   const [showYear, setShowYear] = useState(false);
@@ -88,6 +90,8 @@ export default function Today({ settings, setSettings, plan, setPlan, addPlantin
         )}
       </div>
 
+      <Weather settings={settings} goTo={goTo} />
+      <OrdersSoon orders={orders} goTo={goTo} settings={settings} />
       <Reminders plan={plan} setPlan={setPlan} settings={settings} setSettings={setSettings} />
 
       <MonthGrid selected={date} onSelect={setDate} plan={plan} />

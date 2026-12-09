@@ -8,6 +8,7 @@ import { makeCustomTheme } from '../lib/customTheme.js';
 import { notifySupported, askNotifyPermission, downloadICS } from '../lib/reminders.js';
 import { CURRENCIES } from '../lib/harvest.js';
 import { byId } from '../data/flowers.js';
+import LocationPicker from './LocationPicker.jsx';
 import { THEMES, THEME_IDS, CREDITS, currentSeason } from '../data/themes.js';
 import { LANGS, useT } from '../i18n/index.jsx';
 
@@ -21,7 +22,7 @@ function Group({ title, children }) {
   );
 }
 
-export default function Settings({ settings, setSettings, plan, notes, harvests, setPlan, setNotes, setHarvests, theme, goTo }) {
+export default function Settings({ settings, setSettings, plan, notes, harvests, setPlan, setNotes, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, theme, goTo }) {
   const t = useT();
   const auth = useAuth();
   const [key, setKey] = useState(settings.apiKey);
@@ -63,7 +64,7 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
   }
 
   function exportData() {
-    const blob = new Blob([JSON.stringify({ settings: { ...settings, apiKey: '' }, plan, notes, harvests }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ settings: { ...settings, apiKey: '', customWallpaper: undefined }, plan, notes, harvests, beds, stock, orders }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `xflora-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -79,10 +80,13 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
       const data = JSON.parse(await f.text());
       const ok = (x) => x && typeof x === 'object' && typeof x.id === 'string';
       const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
-      if (!Array.isArray(data.plan) && !Array.isArray(data.notes) && !Array.isArray(data.harvests)) throw new Error('not a backup');
+      if (![data.plan, data.notes, data.harvests, data.beds, data.stock, data.orders].some(Array.isArray)) throw new Error('not a backup');
       if (Array.isArray(data.plan)) setPlan(data.plan.filter((p) => ok(p) && byId[p.flowerId] && isDay(p.plantDate)));
       if (Array.isArray(data.notes)) setNotes(data.notes.filter((n) => ok(n) && typeof n.title === 'string'));
       if (Array.isArray(data.harvests)) setHarvests(data.harvests.filter((h) => ok(h) && byId[h.flowerId] && isDay(h.date)));
+      if (Array.isArray(data.beds)) setBeds(data.beds.filter((b) => ok(b) && typeof b.name === 'string' && b.name));
+      if (Array.isArray(data.stock)) setStock(data.stock.filter((s) => ok(s) && byId[s.flowerId] && Number.isFinite(Number(s.qty))));
+      if (Array.isArray(data.orders)) setOrders(data.orders.filter((o) => ok(o) && typeof o.customer === 'string' && isDay(o.due)));
       say('data', t('settings.restored'));
     } catch {
       say('data', t('settings.badFile'));
@@ -143,6 +147,7 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
             </label>
           </div>
         </div>
+        <LocationPicker settings={settings} setSettings={setSettings} />
       </Group>
 
       <Group title={t('settings.group.reminders')}>
@@ -243,7 +248,7 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
       <Group title={t('settings.group.data')}>
         <div className="card">
           <h3><HardDrive size={18} /> {t('settings.backup')}</h3>
-          <p className="small"><b>{t('settings.dataSummary', { plan: plan.length, notes: notes.length, harvests: harvests.length })}</b></p>
+          <p className="small"><b>{t('settings.dataSummary', { plan: plan.length, notes: notes.length, harvests: harvests.length, beds: beds.length, stock: stock.length, orders: orders.length })}</b></p>
           <p className="small muted">{t('settings.backupHelp')}</p>
           <div className="row gap">
             <button className="btn ghost" onClick={exportData}><Download size={18} /> {t('settings.export')}</button>

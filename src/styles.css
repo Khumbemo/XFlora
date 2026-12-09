@@ -554,3 +554,69 @@ body { background: transparent; }
 .post.flagged { outline: 2px solid #e0685a; }
 .flag-note { display: flex; align-items: center; gap: 6px; color: #b3261e; font-weight: 700; }
 .card.stat.alert svg, .card.stat.alert b { color: #b3261e; }
+
+/* ---------- Plan sub-tabs: scroll sideways on small screens ---------- */
+.seg.scroll { overflow-x: auto; scrollbar-width: none; }
+.seg.scroll::-webkit-scrollbar { display: none; }
+.seg.scroll button { flex: 1 0 auto; white-space: nowrap; padding: 9px 13px; }
+.strong-on-photo { color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
+.tiny { font-size: .7rem; margin: 6px 0 0; }
+.block { display: block; }
+.warn-text { color: #9a5b00; display: flex; align-items: center; gap: 6px; }
+.badge.bad { background: #fde2e2; color: #b42318; }
+ul.plain { margin: 6px 0 0; padding-left: 20px; }
+
+/* ---------- Beds ---------- */
+.bed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.card.bed { position: relative; display: flex; flex-direction: column; gap: 6px; border-left: 5px solid var(--lime-dark); }
+.card.bed.free { border-left-color: #2f9e5a; }
+.card.bed .small { display: flex; align-items: center; gap: 6px; }
+.bed-free { font-weight: 700; color: var(--lime-dark); }
+.bed-free.ok { color: #2f9e5a; }
+.bed .chips button { border: 0; cursor: pointer; font: inherit; }
+.bed-del { position: absolute; right: 6px; bottom: 6px; opacity: .6; }
+.card.bed .row { padding-right: 4px; }
+
+/* ---------- Stock ---------- */
+.stock-item { border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 6px; }
+.qty-input { width: 90px; padding: 6px 8px; }
+
+/* ---------- Orders ---------- */
+.orders-soon { width: 100%; text-align: left; }
+
+/* ---------- Year report ---------- */
+.vbars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: end; height: 170px; padding-top: 8px; }
+.vbar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; }
+.vbar-fill { width: 100%; max-width: 28px; background: var(--lime-soft); border: 1px solid var(--lime-dark); border-radius: 6px 6px 2px 2px; }
+.vbar.best .vbar-fill { background: var(--lime-dark); }
+.vbar-label { font-size: .66rem; color: var(--muted); }
+.table-wrap { overflow-x: auto; }
+.report-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.report-table th, .report-table td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.report-table th:first-child, .report-table td:first-child { text-align: left; }
+.report-table th { font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.report-table td.low { color: #b42318; font-weight: 700; }
+
+/* ---------- Weather ---------- */
+.weather h3 { display: flex; align-items: center; gap: 6px; margin: 0; }
+.wx-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0 6px; }
+.wx-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; border-radius: 12px; background: var(--lime-soft); }
+.wx-day.frost { background: #dbeafe; color: #1e40af; }
+.wx-rain { font-size: .66rem; color: #1d6fb8; font-weight: 700; }
+.wx-tip { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; font-size: .86rem; line-height: 1.4; }
+.wx-tip svg { flex: none; margin-top: 2px; }
+.wx-tip.bad { background: #dbeafe; color: #1e3a8a; }
+.wx-tip.warn { background: var(--warn-soft, #fbf4dc); color: #7a4b00; }
+.wx-tip.info { background: #e0f2fe; color: #075985; }
+.wx-tip.ok { background: #dcfce7; color: #166534; }
+.weather-empty { display: flex; align-items: center; gap: 10px; }
+
+/* ---------- Print: the year report as a clean page (Save as PDF) ---------- */
+@media print {
+  .topbar, .tabbar, .hero-band, .no-print, .app::before { display: none !important; }
+  .app { background: #fff !important; }
+  .content { padding: 0 !important; max-width: none !important; }
+  .card { box-shadow: none !important; border: 1px solid #ddd !important; background: #fff !important; break-inside: avoid; }
+  .vbar-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.badge.no-caps { text-transform: none; }

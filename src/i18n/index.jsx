@@ -1,10 +1,5 @@
-import { createContext, useContext, useMemo } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { en } from './en.js';
-import { OTHER } from './translations.js';
-import { AUTH_STRINGS } from './translations-auth.js';
-import { HELP_STRINGS } from './translations-help.js';
-import { CUSTOM_STRINGS } from './translations-custom.js';
-import { TOOLS_STRINGS } from './translations-tools.js';
 import { setDateLocale } from '../lib/recommend.js';
 
 export const LANGS = [
@@ -20,11 +15,17 @@ export const LANGS = [
   { id: 'pt', label: 'Português', locale: 'pt-BR' },
 ];
 
-const DICTS = { en };
-for (const [lang, dict] of Object.entries(OTHER)) DICTS[lang] = { ...dict, ...AUTH_STRINGS[lang], ...HELP_STRINGS[lang], ...CUSTOM_STRINGS[lang], ...TOOLS_STRINGS[lang] };
+// English ships with the app; every other language is its own file, downloaded only when picked.
+const LOADERS = import.meta.glob('./lang/*.js', { import: 'default' });
+const cache = { en };
+export async function loadLang(lang) {
+  if (cache[lang]) return cache[lang];
+  const load = LOADERS[`./lang/${lang}.js`];
+  cache[lang] = load ? await load() : en;
+  return cache[lang];
+}
 
-function makeT(lang) {
-  const dict = DICTS[lang] || en;
+function makeT(dict) {
   return (key, vars) => {
     let s = dict[key] ?? en[key] ?? key;
     if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
@@ -32,15 +33,21 @@ function makeT(lang) {
   };
 }
 
-const I18nContext = createContext({ t: makeT('en'), lang: 'en' });
+const I18nContext = createContext({ t: makeT(en), lang: 'en' });
 
 export function I18nProvider({ lang, children }) {
+  const info = LANGS.find((l) => l.id === lang) || LANGS[0];
+  const [dict, setDict] = useState(() => cache[info.id] || en);
+  useEffect(() => {
+    let live = true;
+    loadLang(info.id).then((d) => { if (live) setDict(d); }).catch(() => live && setDict(en));
+    return () => { live = false; };
+  }, [info.id]);
   const value = useMemo(() => {
-    const info = LANGS.find((l) => l.id === lang) || LANGS[0];
     setDateLocale(info.locale);
     document.documentElement.lang = info.id;
-    return { t: makeT(info.id), lang: info.id };
-  }, [lang]);
+    return { t: makeT(dict), lang: info.id };
+  }, [dict, info]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
