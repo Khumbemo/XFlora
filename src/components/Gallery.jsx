@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ImagePlus, Heart, MapPin, Store, Search, Send, RefreshCw, Phone, Tag, Loader2, CloudOff, Images, X, LogIn, Trash2, Flag } from 'lucide-react';
-import { listPosts, createPost, likePost, deletePost, subscribe, isOnline, reportPost, REPORT_REASONS } from '../lib/gallery.js';
+import { ImagePlus, Heart, MapPin, Store, Search, Send, RefreshCw, Phone, Tag, Loader2, CloudOff, Images, X, LogIn, Trash2, Flag, UserX } from 'lucide-react';
+import { listPosts, createPost, likePost, deletePost, subscribe, isOnline, reportPost, REPORT_REASONS, listBlocks, blockUser } from '../lib/gallery.js';
+import { TermsSheet } from './Terms.jsx';
 import { useAuth } from '../lib/auth.jsx';
 import { shrinkImage, useStored } from '../lib/store.js';
 import { useT } from '../i18n/index.jsx';
@@ -33,11 +34,20 @@ export default function Gallery({ settings }) {
   const [liked, setLiked] = useStored('gallery-liked', {});
   const [reported, setReported] = useStored('gallery-reported', {});
   const [reporting, setReporting] = useState(null); // { id, reason, busy }
+  const [blocked, setBlocked] = useState([]);
+  const [, setBlockedNames] = useStored('gallery-blocked-names', {});
+  const [askTerms, setAskTerms] = useState(false);
+  const [accepting, setAccepting] = useState(false);
 
   async function load() {
     setLoading(true); setError('');
     try { setPosts(await listPosts()); } catch (e) { setError(e.message || String(e)); } finally { setLoading(false); }
   }
+
+  useEffect(() => {
+    if (!auth.user) { setBlocked([]); return; }
+    listBlocks().then(setBlocked).catch(() => setBlocked([]));
+  }, [auth.user]);
 
   useEffect(() => {
     load();
@@ -93,8 +103,30 @@ export default function Gallery({ settings }) {
     }
   }
 
+  function openForm() {
+    if (showForm) { setShowForm(false); return; }
+    if (!auth.termsAccepted) { setAskTerms(true); return; }
+    setShowForm(true);
+  }
+
+  async function agreeTerms() {
+    setAccepting(true); setError('');
+    try { await auth.acceptTerms(); setAskTerms(false); setShowForm(true); } catch (err) { setError(err.message || String(err)); } finally { setAccepting(false); }
+  }
+
+  async function block(post) {
+    const name = post.shop || post.flower;
+    if (!window.confirm(t('block.confirm', { name }))) return;
+    try {
+      await blockUser(post.user_id);
+      setBlocked((b) => [...b, post.user_id]);
+      setBlockedNames((n) => ({ ...n, [post.user_id]: name }));
+      setMsg(t('block.done', { name }));
+    } catch (err) { setError(err.message || String(err)); }
+  }
+
   const field = (k) => ({ value: form[k], onChange: (e) => setForm((f) => ({ ...f, [k]: e.target.value })) });
-  const shown = posts.filter((p) => !q || `${p.flower} ${p.caption} ${p.shop} ${p.location}`.toLowerCase().includes(q.toLowerCase()));
+  const shown = posts.filter((p) => !blocked.includes(p.user_id)).filter((p) => !q || `${p.flower} ${p.caption} ${p.shop} ${p.location}`.toLowerCase().includes(q.toLowerCase()));
 
   return (
     <div className="stack">
@@ -104,7 +136,7 @@ export default function Gallery({ settings }) {
         <p>{t('gallery.sub')}</p>
         <div className="actions">
           {canPost ? (
-          <button className="btn big" onClick={() => setShowForm((s) => !s)}>
+          <button className="btn big" onClick={openForm}>
             {showForm ? <><X size={18} /> {t('gallery.close')}</> : <><ImagePlus size={18} /> {t('gallery.share')}</>}
           </button>
           ) : (
@@ -137,6 +169,14 @@ export default function Gallery({ settings }) {
             {posting ? <><Loader2 size={18} className="spin" /> {t('gallery.posting')}</> : <><Send size={18} /> {t('gallery.post')}</>}
           </button>
         </form>
+      )}
+
+      {askTerms && (
+        <TermsSheet onClose={() => setAskTerms(false)}>
+          <button type="button" className="btn wide" disabled={accepting} onClick={agreeTerms}>
+            {accepting ? <Loader2 size={18} className="spin" /> : null} {t('terms.agree')}
+          </button>
+        </TermsSheet>
       )}
 
       {msg && <div className="card ok">{msg}</div>}
@@ -179,6 +219,9 @@ export default function Gallery({ settings }) {
                   reported[p.id]
                     ? <span className="muted small reported"><Flag size={13} /> {t('report.done')}</span>
                     : <button className="icon-btn" aria-label={t('report.button')} title={t('report.button')} onClick={() => setReporting({ id: p.id, reason: REPORT_REASONS[0] })}><Flag size={16} /></button>
+                )}
+                {auth.user && p.user_id && p.user_id !== auth.user.id && (
+                  <button className="icon-btn" aria-label={t('block.button')} title={t('block.button')} onClick={() => block(p)}><UserX size={16} /></button>
                 )}
                 {((auth.user && p.user_id === auth.user.id) || auth.isAdmin || !isOnline) && (
                   <button className="icon-btn" aria-label={t('common.delete')} onClick={() => remove(p)}><Trash2 size={16} /></button>

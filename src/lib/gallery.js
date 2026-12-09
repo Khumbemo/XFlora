@@ -122,3 +122,43 @@ export async function dismissReports(postId) {
   const { error } = await supabase.from('reports').delete().eq('post_id', postId);
   if (error) throw error;
 }
+
+// ---------- Blocking: hide every post by a florist you blocked ----------
+const LOCAL_BLOCKS = 'xflora:gallery-blocks-local';
+
+// Returns the user ids this account has blocked.
+export async function listBlocks() {
+  if (!supabase) return JSON.parse(localStorage.getItem(LOCAL_BLOCKS) || '[]');
+  const { data, error } = await supabase.from('blocks').select('blocked');
+  if (error) throw error;
+  return data.map((r) => r.blocked);
+}
+
+export async function blockUser(userId) {
+  if (!supabase) {
+    const all = new Set(JSON.parse(localStorage.getItem(LOCAL_BLOCKS) || '[]'));
+    all.add(userId);
+    localStorage.setItem(LOCAL_BLOCKS, JSON.stringify([...all]));
+    return;
+  }
+  const { error } = await supabase.from('blocks').insert({ blocked: userId });
+  if (error && error.code !== '23505') throw error;
+}
+
+export async function unblockUser(userId) {
+  if (!supabase) {
+    const all = JSON.parse(localStorage.getItem(LOCAL_BLOCKS) || '[]').filter((id) => id !== userId);
+    localStorage.setItem(LOCAL_BLOCKS, JSON.stringify(all));
+    return;
+  }
+  const { error } = await supabase.from('blocks').delete().eq('blocked', userId);
+  if (error) throw error;
+}
+
+// Deletes this account's own posts and their photos (used before deleting the account).
+export async function deleteMyPosts(userId) {
+  if (!supabase) return;
+  const { data, error } = await supabase.from('posts').select('id, image_url').eq('user_id', userId);
+  if (error) throw error;
+  for (const p of data) await deletePost(p);
+}

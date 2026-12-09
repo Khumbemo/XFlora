@@ -3,6 +3,7 @@ import { Mail, Lock, User, Eye, EyeOff, LogIn, UserPlus, UserRound, ShieldCheck,
 import { useAuth } from '../lib/auth.jsx';
 import { isOnline } from '../lib/supabase.js';
 import Logo from './Logo.jsx';
+import { TermsSheet } from './Terms.jsx';
 import { LANGS, useT } from '../i18n/index.jsx';
 
 function errorText(t, err) {
@@ -71,6 +72,8 @@ export default function AuthScreen({ lang, setLang, admin = false, onAdminMode, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
+  const [agree, setAgree] = useState(false);
+  const [showRules, setShowRules] = useState(false);
 
   async function submit(e) {
     e.preventDefault();
@@ -136,11 +139,17 @@ export default function AuthScreen({ lang, setLang, admin = false, onAdminMode, 
           <PasswordInput value={password} onChange={setPassword} placeholder={t('auth.password')}
             autoComplete={signup ? 'new-password' : 'current-password'} />
           {signup && <p className="muted small">{t('auth.passwordHint')}</p>}
+          {signup && (
+            <label className="terms-check small">
+              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} required />
+              <span>{t('terms.agreePrefix')} <button type="button" className="link" onClick={() => setShowRules(true)}>{t('terms.title')}</button></span>
+            </label>
+          )}
 
           {error && <div className="card error small">{error}</div>}
           {info && <div className="card ok small">{info}</div>}
 
-          <button className="btn big wide" disabled={busy || !isOnline}>
+          <button className="btn big wide" disabled={busy || !isOnline || (signup && !agree)}>
             {busy ? <Loader2 size={18} className="spin" />
               : admin ? <ShieldCheck size={18} />
                 : signup ? <UserPlus size={18} /> : <LogIn size={18} />}
@@ -159,6 +168,12 @@ export default function AuthScreen({ lang, setLang, admin = false, onAdminMode, 
           </>
         )}
       </div>
+
+      {showRules && (
+        <TermsSheet onClose={() => setShowRules(false)}>
+          <button type="button" className="btn wide" onClick={() => { setAgree(true); setShowRules(false); }}>{t('terms.agree')}</button>
+        </TermsSheet>
+      )}
 
       {!admin && (
         <button className="auth-admin-link" onClick={onAdminMode}><ShieldCheck size={14} /> {t('admin.link')}</button>

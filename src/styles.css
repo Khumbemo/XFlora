@@ -841,3 +841,18 @@ img, video, canvas, svg { max-width: 100%; }
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-radius: var(--radius); color: color-mix(in srgb, var(--lime-dark) 35%, var(--ink));
 }
+
+/* Community rules sheet, terms box and account danger zone */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(20, 24, 20, .45); display: flex; align-items: flex-end; justify-content: center; padding: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.sheet { width: 100%; max-width: 560px; max-height: 85vh; overflow: auto; background: #fff; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+.sheet h3 { display: flex; align-items: center; gap: 8px; margin: 0; }
+@media (min-width: 768px) { .sheet-backdrop { align-items: center; } }
+.terms ol { margin: 6px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.terms p { margin: 0; }
+.terms-check { display: flex; align-items: flex-start; gap: 8px; text-align: left; }
+.terms-check input { width: auto; margin-top: 3px; flex: none; }
+.danger-zone { border-color: #f3c9c2; }
+.btn.danger { background: #b3261e; color: #fff; }
+.btn.danger:hover { background: #8c1d18; }
+.blocked-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.blocked-row:first-of-type { border-top: 0; }

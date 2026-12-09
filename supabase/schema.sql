@@ -154,3 +154,84 @@ grant select on public.posts to anon, authenticated;
 grant select, insert, delete on public.posts to authenticated;
 grant select, insert on public.profiles to authenticated;
 grant select, insert, delete on public.reports to authenticated;
+
+------------------------------------------------------------
+-- Community terms: florists accept them at sign-up or before their first post
+------------------------------------------------------------
+alter table public.profiles add column if not exists terms_accepted_at timestamptz;
+
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, display_name, terms_accepted_at)
+  values (
+    new.id,
+    left(coalesce(new.raw_user_meta_data ->> 'display_name', split_part(new.email, '@', 1)), 60),
+    case when new.raw_user_meta_data ->> 'terms_accepted' = 'true' then now() end
+  );
+  return new;
+end;
+$$;
+
+create or replace function public.accept_terms()
+returns timestamptz language sql security definer set search_path = public as $$
+  update public.profiles set terms_accepted_at = coalesce(terms_accepted_at, now())
+    where id = auth.uid() returning terms_accepted_at;
+$$;
+revoke execute on function public.accept_terms() from public, anon;
+grant execute on function public.accept_terms() to authenticated;
+
+-- Posting needs accepted terms.
+drop policy if exists "signed-in florists can post" on public.posts;
+create policy "signed-in florists can post" on public.posts
+  for insert to authenticated with check (
+    user_id = auth.uid() and likes = 0
+    and exists (select 1 from public.profiles where id = auth.uid() and terms_accepted_at is not null)
+  );
+
+------------------------------------------------------------
+-- Blocking: a florist stops seeing everything another florist posts
+------------------------------------------------------------
+create table if not exists public.blocks (
+  blocker     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  blocked     uuid not null references auth.users (id) on delete cascade,
+  created_at  timestamptz not null default now(),
+  primary key (blocker, blocked),
+  check (blocker <> blocked)
+);
+alter table public.blocks enable row level security;
+
+drop policy if exists "see own blocks" on public.blocks;
+create policy "see own blocks" on public.blocks for select to authenticated using (blocker = auth.uid());
+drop policy if exists "add own blocks" on public.blocks;
+create policy "add own blocks" on public.blocks for insert to authenticated with check (blocker = auth.uid());
+drop policy if exists "remove own blocks" on public.blocks;
+create policy "remove own blocks" on public.blocks for delete to authenticated using (blocker = auth.uid());
+grant select, insert, delete on public.blocks to authenticated;
+
+create or replace function public.blocked_by_me(author uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null
+    and exists (select 1 from public.blocks where blocker = auth.uid() and blocked = author);
+$$;
+
+drop policy if exists "posts are public" on public.posts;
+create policy "posts are public" on public.posts for select using (not public.blocked_by_me(user_id));
+
+------------------------------------------------------------
+-- Delete my account: removes the login, profile, posts, reports and blocks.
+-- The app deletes the account's photos from storage first.
+------------------------------------------------------------
+create or replace function public.delete_account()
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  if exists (select 1 from public.profiles where id = auth.uid() and role = 'admin')
+     and (select count(*) from public.profiles where role = 'admin') = 1 then
+    raise exception 'last-admin';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+revoke execute on function public.delete_account() from public, anon;
+grant execute on function public.delete_account() to authenticated;

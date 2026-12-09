@@ -2,6 +2,7 @@
 // Admin access is decided by the database (profiles.role = 'admin'), never by the app itself.
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { supabase, isOnline } from './supabase.js';
+import { deleteMyPosts } from './gallery.js';
 
 const GUEST_KEY = 'xflora:guest';
 const AuthContext = createContext(null);
@@ -37,8 +38,9 @@ export function AuthProvider({ children }) {
 
   const signUp = useCallback(async ({ name, email, password }) => {
     if (!supabase) throw new Error('offline');
+    // Sign-up is only possible after ticking the community terms box.
     const { data, error } = await supabase.auth.signUp({
-      email, password, options: { data: { display_name: name } },
+      email, password, options: { data: { display_name: name, terms_accepted: true } },
     });
     if (error) throw error;
     // No session means Supabase wants the email address confirmed first.
@@ -81,6 +83,25 @@ export function AuthProvider({ children }) {
     setRecovering(false);
   }, []);
 
+  // Records that this account accepted the community terms (needed before posting).
+  const acceptTerms = useCallback(async () => {
+    if (!supabase || !session?.user) return;
+    const { data, error } = await supabase.rpc('accept_terms');
+    if (error) throw error;
+    setProfile((p) => (p ? { ...p, terms_accepted_at: data } : p));
+  }, [session]);
+
+  // Permanently deletes the online account: photos and posts first, then the login itself.
+  // Planner data on this device is kept.
+  const deleteAccount = useCallback(async () => {
+    if (!supabase || !session?.user) throw new Error('offline');
+    await deleteMyPosts(session.user.id);
+    const { error } = await supabase.rpc('delete_account');
+    if (error) throw new Error(error.message.includes('last-admin') ? 'last-admin' : error.message);
+    await supabase.auth.signOut();
+    setProfile(null);
+  }, [session]);
+
   const continueAsGuest = useCallback(() => {
     localStorage.setItem(GUEST_KEY, '1');
     setGuest(true);
@@ -96,9 +117,11 @@ export function AuthProvider({ children }) {
   const value = {
     ready, user, profile, guest: guest && !user,
     isAdmin: profile?.role === 'admin',
+    termsAccepted: !isOnline || Boolean(profile?.terms_accepted_at),
     signedIn: Boolean(user) || guest,
     displayName: profile?.display_name || user?.user_metadata?.display_name || user?.email || '',
     recovering, signUp, signIn, signInAdmin, resetPassword, updatePassword, continueAsGuest, signOut,
+    acceptTerms, deleteAccount,
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

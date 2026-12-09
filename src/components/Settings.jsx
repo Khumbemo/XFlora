@@ -9,6 +9,7 @@ import { notifySupported, askNotifyPermission, downloadICS } from '../lib/remind
 import { CURRENCIES } from '../lib/harvest.js';
 import { byId } from '../data/flowers.js';
 import LocationPicker from './LocationPicker.jsx';
+import AccountTools from './AccountTools.jsx';
 import { THEMES, THEME_IDS, CREDITS, currentSeason } from '../data/themes.js';
 import { LANGS, useT } from '../i18n/index.jsx';
 
@@ -130,6 +131,7 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
             </button>
           )}
         </div>
+        <AccountTools />
       </Group>
 
       <Group title={t('settings.group.farm')}>
