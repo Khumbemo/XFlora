@@ -620,3 +620,26 @@ ul.plain { margin: 6px 0 0; padding-left: 20px; }
   .vbar-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 .badge.no-caps { text-transform: none; }
+
+/* ---------- Transparent bars: the wallpaper shows through ---------- */
+.topbar, .tabbar {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.topbar .brand, .tabbar button { color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .55); }
+.topbar .icon-btn { color: #fff; background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .45); }
+.topbar svg, .tabbar svg { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .5)); }
+.topbar .logo { filter: none; }
+.tabbar button.active { color: #fff; }
+.tabbar button.active .tab-icon { background: color-mix(in srgb, var(--lime) 55%, transparent); }
+/* A soft fade in the season colour (no box) keeps icons readable over light cards. */
+.topbar { background: linear-gradient(to bottom, color-mix(in srgb, var(--lime-dark) 55%, transparent), transparent); }
+.tabbar {
+  background: linear-gradient(to top, color-mix(in srgb, var(--lime-dark) 78%, transparent), color-mix(in srgb, var(--lime-dark) 30%, transparent) 75%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.topbar .icon-btn { background: color-mix(in srgb, var(--lime) 22%, transparent); border-color: color-mix(in srgb, var(--lime) 65%, transparent); }
+.tabbar button.active { color: #fff; }
+.tabbar button.active .tab-icon { background: color-mix(in srgb, rgba(255, 255, 255, .28); box-shadow: 0 0 0 1px rgba(255, 255, 255, .6); }
