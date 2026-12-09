@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
-import { Plus, Trash2, ArrowRight, Sprout } from 'lucide-react';
-import { FLOWERS, byId } from '../data/flowers.js';
+import { Plus, Trash2, ArrowRight, Sprout, Scissors } from 'lucide-react';
+import Harvest from './Harvest.jsx';
+import { FLOWERS, FLOWERS_AZ, byId } from '../data/flowers.js';
 import { addDays, fmtDate, toISODate, followOnSuggestions } from '../lib/recommend.js';
 import { useT } from '../i18n/index.jsx';
 
 const STATUSES = ['planned', 'sown', 'growing', 'harvesting', 'done'];
 
-export default function Plan({ settings, plan, setPlan, addPlanting }) {
+export default function Plan({ settings, plan, setPlan, addPlanting, harvests, setHarvests }) {
   const t = useT();
+  const [view, setView] = useState('plantings');
   const [flowerId, setFlowerId] = useState(FLOWERS[0].id);
   const [date, setDate] = useState(toISODate(new Date()));
   const [bed, setBed] = useState('');
@@ -32,12 +34,19 @@ export default function Plan({ settings, plan, setPlan, addPlanting }) {
         <p>{t('plan.sub')}</p>
       </div>
 
+      <div className="seg">
+        <button className={view === 'plantings' ? 'on' : ''} onClick={() => setView('plantings')}><Sprout size={17} /> {t('h.tabPlantings')}</button>
+        <button className={view === 'harvest' ? 'on' : ''} onClick={() => setView('harvest')}><Scissors size={17} /> {t('h.tabHarvest')}</button>
+      </div>
+
+      {view === 'harvest' ? <Harvest plan={plan} harvests={harvests} setHarvests={setHarvests} settings={settings} /> : (<>
+
       <div className="card">
         <h3>{t('plan.add')}</h3>
         <div className="form">
           <label>{t('plan.flower')}
             <select value={flowerId} onChange={(e) => setFlowerId(e.target.value)}>
-              {FLOWERS.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+              {FLOWERS_AZ.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
             </select>
           </label>
           <label>{t('plan.date')}
@@ -96,6 +105,7 @@ export default function Plan({ settings, plan, setPlan, addPlanting }) {
           );
         })}
       </div>
+      </>)}
     </div>
   );
 }

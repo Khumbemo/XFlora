@@ -17,6 +17,7 @@ import Splash from './components/Splash.jsx';
 import AuthScreen from './components/AuthScreen.jsx';
 import AdminPanel from './components/AdminPanel.jsx';
 import { AuthProvider, useAuth } from './lib/auth.jsx';
+import { notifyDue } from './lib/reminders.js';
 
 const TABS = [
   { id: 'today', key: 'nav.calendar', Icon: CalendarDays },
@@ -27,7 +28,7 @@ const TABS = [
   { id: 'threats', key: 'nav.weeds', Icon: ShieldAlert },
 ];
 
-const DEFAULT_SETTINGS = { hemisphere: 'north', apiKey: '', farmName: '', lang: 'en', theme: 'auto' };
+const DEFAULT_SETTINGS = { hemisphere: 'north', apiKey: '', farmName: '', lang: 'en', theme: 'auto', currency: 'USD', notify: false };
 
 export default function App() {
   const [settings, setSettings] = useStored('settings', DEFAULT_SETTINGS);
@@ -83,6 +84,7 @@ function Shell({ settings, setSettings }) {
   const [tab, setTab] = useState('today');
   const [plan, setPlan] = useStored('plan', []);
   const [notes, setNotes] = useStored('notes', []);
+  const [harvests, setHarvests] = useStored('harvests', []);
   const theme = resolveTheme(settings.theme, settings.hemisphere, settings.customWallpaper);
 
   const addPlanting = (flowerId, plantDate = toISODate(new Date()), bed = '') =>
@@ -91,8 +93,16 @@ function Shell({ settings, setSettings }) {
   const addNote = (note) =>
     setNotes((n) => [{ id: uid(), date: new Date().toISOString(), ...note }, ...n]);
 
+  // Sowing / first-cut notifications: on open and every 30 minutes while the app runs.
+  useEffect(() => {
+    if (!settings.notify) return undefined;
+    notifyDue(plan, t);
+    const id = setInterval(() => notifyDue(plan, t), 30 * 60 * 1000);
+    return () => clearInterval(id);
+  }, [plan, settings.notify, t]);
+
   const go = (id) => { setTab(id); window.scrollTo(0, 0); };
-  const shared = { settings, plan, setPlan, notes, setNotes, addPlanting, addNote, goTo: go, theme };
+  const shared = { settings, setSettings, harvests, setHarvests, plan, setPlan, notes, setNotes, addPlanting, addNote, goTo: go, theme };
 
   return (
     <div className="app" style={{ ...theme.vars, '--wallpaper': `url(${theme.wallpaper})` }}>
@@ -121,7 +131,7 @@ function Shell({ settings, setSettings }) {
         {tab === 'threats' && <Threats {...shared} />}
         {tab === 'help' && <Help goTo={go} />}
         {tab === 'settings' && (
-          <Settings settings={settings} setSettings={setSettings} plan={plan} notes={notes}
+          <Settings settings={settings} setSettings={setSettings} plan={plan} notes={notes} harvests={harvests} setHarvests={setHarvests}
             setPlan={setPlan} setNotes={setNotes} theme={theme} goTo={go} />
         )}
       </main>

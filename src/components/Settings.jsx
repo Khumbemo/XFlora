@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 import {
   Download, Upload, KeyRound, Languages, Palette, Store, Check, HardDrive, UserRound, LogOut, UserPlus,
-  ShieldCheck, CircleHelp, ChevronRight, ExternalLink, Camera, Info, CheckCircle2, AlertCircle, ImagePlus, Trash2, Loader2,
+  ShieldCheck, CircleHelp, ChevronRight, ExternalLink, Camera, Info, CheckCircle2, AlertCircle, ImagePlus, Trash2, Loader2, BellRing, CalendarPlus,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
 import { makeCustomTheme } from '../lib/customTheme.js';
+import { notifySupported, askNotifyPermission, downloadICS } from '../lib/reminders.js';
+import { CURRENCIES } from '../lib/harvest.js';
 import { THEMES, THEME_IDS, CREDITS, currentSeason } from '../data/themes.js';
 import { LANGS, useT } from '../i18n/index.jsx';
 
@@ -18,7 +20,7 @@ function Group({ title, children }) {
   );
 }
 
-export default function Settings({ settings, setSettings, plan, notes, setPlan, setNotes, theme, goTo }) {
+export default function Settings({ settings, setSettings, plan, notes, harvests, setPlan, setNotes, setHarvests, theme, goTo }) {
   const t = useT();
   const auth = useAuth();
   const [key, setKey] = useState(settings.apiKey);
@@ -28,6 +30,13 @@ export default function Settings({ settings, setSettings, plan, notes, setPlan, 
   const wallRef = useRef(null);
   const [busyWall, setBusyWall] = useState(false);
   const custom = settings.customWallpaper;
+  const [perm, setPerm] = useState(() => (notifySupported() ? Notification.permission : 'unsupported'));
+  const notifyState = perm === 'unsupported' ? 'unsupported' : perm === 'denied' ? 'blocked' : settings.notify && perm === 'granted' ? 'on' : 'off';
+  async function turnOnNotify() {
+    const res = await askNotifyPermission();
+    setPerm(res);
+    if (res === 'granted') set({ notify: true });
+  }
 
   async function uploadWallpaper(e) {
     const f = e.target.files?.[0];
@@ -53,7 +62,7 @@ export default function Settings({ settings, setSettings, plan, notes, setPlan, 
   }
 
   function exportData() {
-    const blob = new Blob([JSON.stringify({ settings: { ...settings, apiKey: '' }, plan, notes }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ settings: { ...settings, apiKey: '' }, plan, notes, harvests }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `xflora-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -69,6 +78,7 @@ export default function Settings({ settings, setSettings, plan, notes, setPlan, 
       const data = JSON.parse(await f.text());
       if (Array.isArray(data.plan)) setPlan(data.plan);
       if (Array.isArray(data.notes)) setNotes(data.notes);
+      if (Array.isArray(data.harvests)) setHarvests(data.harvests);
       say('data', t('settings.restored'));
     } catch {
       say('data', t('settings.badFile'));
@@ -122,7 +132,31 @@ export default function Settings({ settings, setSettings, plan, notes, setPlan, 
                 <option value="south">{t('settings.south')}</option>
               </select>
             </label>
+            <label>{t('settings.currency')}
+              <select value={settings.currency} onChange={(e) => set({ currency: e.target.value })}>
+                {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </label>
           </div>
+        </div>
+      </Group>
+
+      <Group title={t('settings.group.reminders')}>
+        <div className="card">
+          <h3><BellRing size={18} /> {t('settings.notifyTitle')}</h3>
+          <div className={`status-line ${notifyState === 'on' ? 'on' : 'off'}`}>
+            {notifyState === 'on' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+            {t(`settings.notify.${notifyState}`)}
+          </div>
+          <p className="small muted">{t('settings.notifyHelp')}</p>
+          <div className="row gap wrap">
+            {notifyState === 'off' && <button className="btn sm" onClick={turnOnNotify}><BellRing size={15} /> {t('settings.notifyEnable')}</button>}
+            {notifyState === 'on' && <button className="btn ghost sm" onClick={() => set({ notify: false })}>{t('settings.notifyDisable')}</button>}
+            <button className="btn ghost sm" onClick={() => { const n = downloadICS(plan, t); say('notify', n ? t('rem.calendarDone', { n }) : t('rem.calendarEmpty')); }}>
+              <CalendarPlus size={15} /> {t('rem.calendar')}
+            </button>
+          </div>
+          {note('notify')}
         </div>
       </Group>
 
@@ -205,7 +239,7 @@ export default function Settings({ settings, setSettings, plan, notes, setPlan, 
       <Group title={t('settings.group.data')}>
         <div className="card">
           <h3><HardDrive size={18} /> {t('settings.backup')}</h3>
-          <p className="small"><b>{t('settings.dataSummary', { plan: plan.length, notes: notes.length })}</b></p>
+          <p className="small"><b>{t('settings.dataSummary', { plan: plan.length, notes: notes.length, harvests: harvests.length })}</b></p>
           <p className="small muted">{t('settings.backupHelp')}</p>
           <div className="row gap">
             <button className="btn ghost" onClick={exportData}><Download size={18} /> {t('settings.export')}</button>

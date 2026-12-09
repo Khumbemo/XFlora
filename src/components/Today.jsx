@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Lightbulb, Plus, Check, ScanLine, ArrowRight, CalendarRange, Flower2 } from 'lucide-react';
 import { recommend, yearCalendar, fmtDate, toISODate, monthName } from '../lib/recommend.js';
 import { useT } from '../i18n/index.jsx';
+import Reminders from './Reminders.jsx';
 
 function weekdayNames() {
   // Monday-first short weekday names in the current locale.
@@ -45,7 +46,7 @@ function MonthGrid({ selected, onSelect, plan }) {
   );
 }
 
-export default function Today({ settings, plan, addPlanting, goTo }) {
+export default function Today({ settings, setSettings, plan, setPlan, addPlanting, goTo }) {
   const t = useT();
   const [date, setDate] = useState(() => new Date());
   const [showYear, setShowYear] = useState(false);
@@ -84,6 +85,8 @@ export default function Today({ settings, plan, addPlanting, goTo }) {
           </>
         )}
       </div>
+
+      <Reminders plan={plan} setPlan={setPlan} settings={settings} setSettings={setSettings} />
 
       <MonthGrid selected={date} onSelect={setDate} plan={plan} />
 

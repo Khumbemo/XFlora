@@ -77,3 +77,48 @@ export function subscribe(onInsert) {
     .subscribe();
   return () => supabase.removeChannel(ch);
 }
+
+// ---------- Reports: florists flag posts, admins review them ----------
+const LOCAL_REPORTS = 'xflora:gallery-reports-local';
+export const REPORT_REASONS = ['spam', 'inappropriate', 'notFlower', 'misleading', 'other'];
+
+export async function reportPost(postId, reason, details = '') {
+  if (!supabase) {
+    const all = JSON.parse(localStorage.getItem(LOCAL_REPORTS) || '[]');
+    all.push({ id: uid(), post_id: postId, reason, details, created_at: new Date().toISOString() });
+    localStorage.setItem(LOCAL_REPORTS, JSON.stringify(all));
+    return;
+  }
+  const { error } = await supabase.from('reports').insert({ post_id: postId, reason, details });
+  // 23505 = already reported by this account: treat as success.
+  if (error && error.code !== '23505') throw error;
+}
+
+// Admin only: { [postId]: { count, reasons: [...] } }
+export async function listReports() {
+  let rows;
+  if (!supabase) rows = JSON.parse(localStorage.getItem(LOCAL_REPORTS) || '[]');
+  else {
+    const { data, error } = await supabase.from('reports').select('post_id, reason, details, created_at');
+    if (error) throw error;
+    rows = data;
+  }
+  const out = {};
+  for (const r of rows) {
+    const x = (out[r.post_id] ||= { count: 0, reasons: [] });
+    x.count += 1;
+    if (!x.reasons.includes(r.reason)) x.reasons.push(r.reason);
+  }
+  return out;
+}
+
+// Admin only: keep the post and clear its reports.
+export async function dismissReports(postId) {
+  if (!supabase) {
+    const all = JSON.parse(localStorage.getItem(LOCAL_REPORTS) || '[]');
+    localStorage.setItem(LOCAL_REPORTS, JSON.stringify(all.filter((r) => r.post_id !== postId)));
+    return;
+  }
+  const { error } = await supabase.from('reports').delete().eq('post_id', postId);
+  if (error) throw error;
+}

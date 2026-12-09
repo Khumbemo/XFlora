@@ -517,3 +517,40 @@ body { background: transparent; }
 .custom-add { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 22px; color: var(--lime-dark); }
 .theme-tile.custom.empty::before { display: none; }
 .theme-tile.custom.empty .name { padding: 2px 8px; border-radius: 999px; }
+
+/* ---------- Reminders ---------- */
+.rem-list { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; }
+.rem-list li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.rem-list li:first-child { border-top: 0; }
+.rem-icon { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; background: var(--lime-soft); color: var(--lime-dark); }
+.rem-when { display: block; font-size: .82rem; color: var(--muted); }
+.rem-list li.now .rem-when { color: var(--lime-dark); font-weight: 700; }
+.rem-list li.late .rem-icon { background: #fde4e1; color: #b3261e; }
+.rem-list li.late .rem-when { color: #b3261e; font-weight: 700; }
+
+/* ---------- Harvest & sales ---------- */
+.month-nav { flex-direction: row; align-items: center; justify-content: space-between; }
+.month-nav strong { font-family: var(--font-display); font-size: 1.15rem; }
+.stat-grid { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.card.stat b.money { font-size: 1.25rem; }
+.hbars { display: flex; flex-direction: column; gap: 12px; }
+.hbar-label { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.hbar-track { position: relative; height: 12px; border-radius: 999px; background: color-mix(in srgb, var(--lime) 10%, #fff); overflow: hidden; }
+.hbar-track span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
+.hbar-cut { background: color-mix(in srgb, var(--lime) 40%, #fff); }
+.hbar-sold { background: var(--lime-dark); }
+.legend { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.legend .sw { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.legend .sw.cut { background: color-mix(in srgb, var(--lime) 40%, #fff); }
+.legend .sw.sold { background: var(--lime-dark); margin-left: 10px; }
+.error-text { color: #b3261e; }
+
+/* ---------- Reports ---------- */
+.report-box { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #fff6f4; border: 1px solid #f3c9c2; display: flex; flex-direction: column; gap: 8px; }
+.report-reasons { display: flex; flex-direction: column; gap: 4px; }
+.report-reasons label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.report-reasons input { width: auto; }
+.reported { display: inline-flex; align-items: center; gap: 4px; }
+.post.flagged { outline: 2px solid #e0685a; }
+.flag-note { display: flex; align-items: center; gap: 6px; color: #b3261e; font-weight: 700; }
+.card.stat.alert svg, .card.stat.alert b { color: #b3261e; }

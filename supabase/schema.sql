@@ -88,6 +88,27 @@ grant execute on function public.like_post(uuid) to authenticated;
 alter publication supabase_realtime add table public.posts;
 
 ------------------------------------------------------------
+-- Reports: signed-in florists flag posts; only admins can read or clear them
+------------------------------------------------------------
+create table if not exists public.reports (
+  id          uuid primary key default gen_random_uuid(),
+  created_at  timestamptz not null default now(),
+  post_id     uuid not null references public.posts (id) on delete cascade,
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  reason      text not null check (reason in ('spam', 'inappropriate', 'notFlower', 'misleading', 'other')),
+  details     text check (char_length(details) <= 300),
+  unique (post_id, user_id)
+);
+alter table public.reports enable row level security;
+
+create policy "signed-in florists can report" on public.reports
+  for insert to authenticated with check (user_id = auth.uid());
+create policy "admins read reports" on public.reports
+  for select to authenticated using (public.is_admin());
+create policy "admins clear reports" on public.reports
+  for delete to authenticated using (public.is_admin());
+
+------------------------------------------------------------
 -- Photo storage (public bucket, JPEG only, 2 MB max)
 ------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

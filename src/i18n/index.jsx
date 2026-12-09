@@ -4,6 +4,7 @@ import { OTHER } from './translations.js';
 import { AUTH_STRINGS } from './translations-auth.js';
 import { HELP_STRINGS } from './translations-help.js';
 import { CUSTOM_STRINGS } from './translations-custom.js';
+import { TOOLS_STRINGS } from './translations-tools.js';
 import { setDateLocale } from '../lib/recommend.js';
 
 export const LANGS = [
@@ -20,7 +21,7 @@ export const LANGS = [
 ];
 
 const DICTS = { en };
-for (const [lang, dict] of Object.entries(OTHER)) DICTS[lang] = { ...dict, ...AUTH_STRINGS[lang], ...HELP_STRINGS[lang], ...CUSTOM_STRINGS[lang] };
+for (const [lang, dict] of Object.entries(OTHER)) DICTS[lang] = { ...dict, ...AUTH_STRINGS[lang], ...HELP_STRINGS[lang], ...CUSTOM_STRINGS[lang], ...TOOLS_STRINGS[lang] };
 
 function makeT(lang) {
   const dict = DICTS[lang] || en;

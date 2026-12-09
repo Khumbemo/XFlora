@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ImagePlus, Heart, MapPin, Store, Search, Send, RefreshCw, Phone, Tag, Loader2, CloudOff, Images, X, LogIn, Trash2 } from 'lucide-react';
-import { listPosts, createPost, likePost, deletePost, subscribe, isOnline } from '../lib/gallery.js';
+import { ImagePlus, Heart, MapPin, Store, Search, Send, RefreshCw, Phone, Tag, Loader2, CloudOff, Images, X, LogIn, Trash2, Flag } from 'lucide-react';
+import { listPosts, createPost, likePost, deletePost, subscribe, isOnline, reportPost, REPORT_REASONS } from '../lib/gallery.js';
 import { useAuth } from '../lib/auth.jsx';
 import { shrinkImage, useStored } from '../lib/store.js';
 import { useT } from '../i18n/index.jsx';
@@ -31,6 +31,8 @@ export default function Gallery({ settings }) {
   const [posting, setPosting] = useState(false);
   const [q, setQ] = useState('');
   const [liked, setLiked] = useStored('gallery-liked', {});
+  const [reported, setReported] = useStored('gallery-reported', {});
+  const [reporting, setReporting] = useState(null); // { id, reason, busy }
 
   async function load() {
     setLoading(true); setError('');
@@ -75,6 +77,19 @@ export default function Gallery({ settings }) {
   async function remove(post) {
     if (!window.confirm(t('admin.confirmDelete', { name: post.flower }))) return;
     try { await deletePost(post); setPosts((p) => p.filter((x) => x.id !== post.id)); } catch (err) { setError(err.message || String(err)); }
+  }
+
+  async function sendReport() {
+    setReporting((r) => ({ ...r, busy: true }));
+    try {
+      await reportPost(reporting.id, reporting.reason);
+      setReported((x) => ({ ...x, [reporting.id]: true }));
+      setReporting(null);
+      setMsg(t('report.thanks'));
+    } catch (err) {
+      setReporting((r) => ({ ...r, busy: false }));
+      setError(err.message || String(err));
+    }
   }
 
   const field = (k) => ({ value: form[k], onChange: (e) => setForm((f) => ({ ...f, [k]: e.target.value })) });
@@ -158,10 +173,32 @@ export default function Gallery({ settings }) {
               </div>
               <div className="row">
                 <span className="muted small grow">{timeAgo(t, p.created_at)}</span>
+                {!(auth.user && p.user_id === auth.user.id) && (auth.user || !isOnline) && (
+                  reported[p.id]
+                    ? <span className="muted small reported"><Flag size={13} /> {t('report.done')}</span>
+                    : <button className="icon-btn" aria-label={t('report.button')} title={t('report.button')} onClick={() => setReporting({ id: p.id, reason: REPORT_REASONS[0] })}><Flag size={16} /></button>
+                )}
                 {((auth.user && p.user_id === auth.user.id) || auth.isAdmin || !isOnline) && (
                   <button className="icon-btn" aria-label={t('common.delete')} onClick={() => remove(p)}><Trash2 size={16} /></button>
                 )}
               </div>
+              {reporting?.id === p.id && (
+                <div className="report-box">
+                  <strong className="small">{t('report.title')}</strong>
+                  <div className="report-reasons">
+                    {REPORT_REASONS.map((r) => (
+                      <label key={r} className="small">
+                        <input type="radio" name={`reason-${p.id}`} checked={reporting.reason === r} onChange={() => setReporting((x) => ({ ...x, reason: r }))} />
+                        {t(`report.reason.${r}`)}
+                      </label>
+                    ))}
+                  </div>
+                  <div className="row gap">
+                    <button className="btn sm" disabled={reporting.busy} onClick={sendReport}>{reporting.busy ? <Loader2 size={15} className="spin" /> : <Flag size={15} />} {t('report.send')}</button>
+                    <button className="btn ghost sm" onClick={() => setReporting(null)}>{t('report.cancel')}</button>
+                  </div>
+                </div>
+              )}
             </div>
           </article>
         ))}
