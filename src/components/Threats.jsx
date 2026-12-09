@@ -1,48 +1,61 @@
 import { useState } from 'react';
+import { Search, ScanLine, ChevronDown } from 'lucide-react';
 import { THREATS } from '../data/threats.js';
+import { useT } from '../i18n/index.jsx';
 
 const KINDS = [
-  { id: 'all', label: 'All' },
-  { id: 'weed', label: 'Weeds' },
-  { id: 'disease', label: 'Diseases' },
-  { id: 'pest', label: 'Pests' },
+  { id: 'all', key: 'common.all' },
+  { id: 'weed', key: 'kind.weeds' },
+  { id: 'disease', key: 'kind.diseases' },
+  { id: 'pest', key: 'kind.pests' },
 ];
 
 export default function Threats({ goTo }) {
+  const t = useT();
   const [kind, setKind] = useState('all');
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(null);
 
-  const shown = THREATS.filter((t) =>
-    (kind === 'all' || t.kind === kind) &&
-    (!q || `${t.name} ${t.latin} ${t.signs} ${t.harm}`.toLowerCase().includes(q.toLowerCase())));
+  const shown = THREATS.filter((x) =>
+    (kind === 'all' || x.kind === kind) &&
+    (!q || `${x.name} ${x.latin} ${x.signs} ${x.harm}`.toLowerCase().includes(q.toLowerCase())));
 
   return (
     <div className="stack">
+      <div className="hero-band slim">
+        <div className="eyebrow">{t('threats.eyebrow')}</div>
+        <h1>{t('threats.title')}</h1>
+        <p>{t('threats.sub')}</p>
+      </div>
       <div className="seg">
         {KINDS.map((k) => (
-          <button key={k.id} className={kind === k.id ? 'on' : ''} onClick={() => setKind(k.id)}>{k.label}</button>
+          <button key={k.id} className={kind === k.id ? 'on' : ''} onClick={() => setKind(k.id)}>{t(k.key)}</button>
         ))}
       </div>
       <div className="row gap">
-        <input className="grow" value={q} placeholder="Search by name or symptom (e.g. grey fuzz)" onChange={(e) => setQ(e.target.value)} />
-        <button className="btn ghost" onClick={() => goTo('identify')}>📷 ID</button>
+        <div className="search grow">
+          <Search size={18} />
+          <input value={q} placeholder={t('threats.search')} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <button className="btn ghost" onClick={() => goTo('identify')}><ScanLine size={18} /> {t('nav.identify')}</button>
       </div>
+      {t('threats.note') !== '' && <p className="muted small">{t('threats.note')}</p>}
       <div className="list">
-        {shown.map((t) => (
-          <button key={t.id} className={`card threat-card sev-${t.severity}`} onClick={() => setOpen(open === t.id ? null : t.id)}>
+        {shown.map((x) => (
+          <button key={x.id} className={`card threat-card sev-${x.severity}`} onClick={() => setOpen(open === x.id ? null : x.id)}>
             <div className="row">
               <div className="grow">
-                <strong>{t.name}</strong> <span className="badge">{t.kind}</span>
-                <div className="muted small"><i>{t.latin}</i></div>
+                <strong>{x.name}</strong> <span className="badge">{t(`kind.${x.kind}`)}</span>
+                <div className="muted small"><i>{x.latin}</i></div>
               </div>
-              <span className={`sev sev-${t.severity}`}>{t.severity}</span>
+              <span className={`sev sev-${x.severity}`}>{t(`sev.${x.severity}`)}</span>
+              <ChevronDown size={18} className={`chev ${open === x.id ? 'up' : ''}`} />
             </div>
-            <div className="small"><b>Signs:</b> {t.signs}</div>
-            {open === t.id && (
+            <div className="small"><b>{t('threats.signs')}:</b> {x.signs}</div>
+            {open === x.id && (
               <>
-                <div className="small"><b>Why it matters:</b> {t.harm}</div>
-                <div className="small"><b>Control:</b> {t.control}</div>
+                <div className="small"><b>{t('threats.why')}:</b> {x.harm}</div>
+                <div className="small"><b>{t('threats.control')}:</b> {x.control}</div>
               </>
             )}
           </button>

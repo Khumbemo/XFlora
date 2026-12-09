@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
+import { Camera, ScanLine, Flower2, Bug, TriangleAlert, Save, Plus, KeyRound, BookOpen, Loader2 } from 'lucide-react';
 import { identifyPlant, identifyDisease } from '../lib/plantnet.js';
 import { shrinkImage } from '../lib/store.js';
 import { matchThreat } from '../data/threats.js';
 import { FLOWERS } from '../data/flowers.js';
+import { useT } from '../i18n/index.jsx';
 
 const ORGANS = ['auto', 'flower', 'leaf', 'fruit', 'bark'];
 
@@ -12,6 +14,7 @@ function catalogMatch(latin) {
 }
 
 export default function Identify({ settings, addNote, addPlanting, goTo }) {
+  const t = useT();
   const fileRef = useRef();
   const [mode, setMode] = useState('plant');
   const [organ, setOrgan] = useState('auto');
@@ -35,10 +38,9 @@ export default function Identify({ settings, addNote, addPlanting, goTo }) {
     if (!photo) return;
     setBusy(true); setError(''); setResults(null);
     try {
-      const r = mode === 'plant'
+      setResults(mode === 'plant'
         ? await identifyPlant(settings.apiKey, photo.blob, organ)
-        : await identifyDisease(settings.apiKey, photo.blob);
-      setResults(r);
+        : await identifyDisease(settings.apiKey, photo.blob));
     } catch (err) {
       setError(err.message || String(err));
     } finally {
@@ -48,48 +50,66 @@ export default function Identify({ settings, addNote, addPlanting, goTo }) {
 
   function save(title, body, tag) {
     addNote({ title, text: body, tag, photo: photo?.thumb });
-    setSaved(title);
+    setSaved(t('id.saved', { title }));
   }
+
+  const switchMode = (m) => { setMode(m); setResults(null); };
 
   return (
     <div className="stack">
+      <div className="hero-band">
+        <div className="eyebrow">{t('id.eyebrow')}</div>
+        <h1>{mode === 'plant' ? t('id.titlePlant') : t('id.titleDisease')}</h1>
+        <p>{mode === 'plant' ? t('id.subPlant') : t('id.subDisease')}</p>
+      </div>
+
       <div className="seg">
-        <button className={mode === 'plant' ? 'on' : ''} onClick={() => { setMode('plant'); setResults(null); }}>🌼 Plant / weed</button>
-        <button className={mode === 'disease' ? 'on' : ''} onClick={() => { setMode('disease'); setResults(null); }}>🍂 Disease</button>
+        <button className={mode === 'plant' ? 'on' : ''} onClick={() => switchMode('plant')}><Flower2 size={17} /> {t('id.modePlant')}</button>
+        <button className={mode === 'disease' ? 'on' : ''} onClick={() => switchMode('disease')}><Bug size={17} /> {t('id.modeDisease')}</button>
       </div>
 
       {!settings.apiKey && (
         <div className="card warn">
-          Photo ID uses Pl@ntNet. Add your free API key in <button className="link" onClick={() => goTo('settings')}>Settings</button>.
-          You can still browse the <button className="link" onClick={() => goTo('threats')}>weed & disease guide</button>.
+          <p>{t('id.needKey')}</p>
+          <div className="row gap">
+            <button className="btn ghost sm" onClick={() => goTo('settings')}><KeyRound size={16} /> {t('id.openSettings')}</button>
+            <button className="btn ghost sm" onClick={() => goTo('threats')}><BookOpen size={16} /> {t('id.openGuide')}</button>
+          </div>
         </div>
       )}
 
       <div className="card">
         <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
         {photo
-          ? <img className="photo" src={photo.preview} alt="Selected plant" />
-          : <div className="photo empty">No photo yet</div>}
+          ? <img className="photo" src={photo.preview} alt="" />
+          : (
+            <button className="photo empty" onClick={() => fileRef.current.click()}>
+              <Camera size={40} strokeWidth={1.5} />
+              <span>{t('id.noPhoto')}</span>
+            </button>
+          )}
         <div className="row gap">
-          <button className="btn ghost" onClick={() => fileRef.current.click()}>📷 {photo ? 'Retake' : 'Take / choose photo'}</button>
+          <button className="btn ghost" onClick={() => fileRef.current.click()}><Camera size={18} /> {photo ? t('id.retake') : t('id.takePhoto')}</button>
           {mode === 'plant' && (
-            <select value={organ} onChange={(e) => setOrgan(e.target.value)} aria-label="Plant part">
-              {ORGANS.map((o) => <option key={o} value={o}>{o === 'auto' ? 'Part: auto' : o}</option>)}
+            <select value={organ} onChange={(e) => setOrgan(e.target.value)} aria-label={t('id.part')}>
+              {ORGANS.map((o) => <option key={o} value={o}>{t('id.part')}: {t(`organ.${o}`)}</option>)}
             </select>
           )}
-          <button className="btn" disabled={!photo || busy} onClick={run}>{busy ? 'Identifying…' : 'Identify'}</button>
+          <button className="btn" disabled={!photo || busy} onClick={run}>
+            {busy ? <><Loader2 size={18} className="spin" /> {t('id.identifying')}</> : <><ScanLine size={18} /> {t('id.identify')}</>}
+          </button>
         </div>
-        {mode === 'disease' && <p className="muted small">Photograph the affected leaf, stem or bloom up close.</p>}
+        {mode === 'disease' && <p className="muted small">{t('id.diseaseHint')}</p>}
       </div>
 
       {error && <div className="card error">{error}</div>}
-      {saved && <div className="card ok">Saved “{saved}” to Notes.</div>}
-
-      {results && results.length === 0 && <div className="card">No match. Try a sharper photo or a different plant part.</div>}
+      {saved && <div className="card ok">{saved}</div>}
+      {results && results.length === 0 && <div className="card">{t('id.noMatch')}</div>}
 
       {results && mode === 'plant' && results.map((r) => {
         const threat = matchThreat(r.latin);
         const crop = catalogMatch(r.latin);
+        const pct = Math.round(r.score * 100);
         return (
           <div key={r.latin} className={`card ${threat ? 'danger' : ''}`}>
             <div className="row">
@@ -97,18 +117,24 @@ export default function Identify({ settings, addNote, addPlanting, goTo }) {
                 <strong>{r.common || r.latin}</strong>
                 <div className="muted small"><i>{r.latin}</i> · {r.family}</div>
               </div>
-              <span className="score">{Math.round(r.score * 100)}%</span>
+              <span className="score">{pct}%</span>
             </div>
             {threat && (
               <div className="threat">
-                ⚠️ <b>Harmful {threat.kind}</b> ({threat.severity} risk): {threat.harm}
-                <div><b>Control:</b> {threat.control}</div>
+                <TriangleAlert size={16} /> <b>{t('id.harmful', { kind: t(`kind.${threat.kind}`) })}</b> ({t('id.risk', { level: t(`sev.${threat.severity}`) })}): {threat.harm}
+                <div><b>{t('id.control')}:</b> {threat.control}</div>
               </div>
             )}
-            {crop && !threat && <div className="small">🌸 In your catalog as <b>{crop.name}</b>. {crop.tip}</div>}
+            {crop && !threat && <div className="small"><Flower2 size={14} /> {t('id.inCatalog', { name: crop.name })} {crop.tip}</div>}
             <div className="row gap">
-              <button className="btn ghost" onClick={() => save(r.common || r.latin, `${r.latin} (${Math.round(r.score * 100)}% match)${threat ? `\nHarmful ${threat.kind}. Control: ${threat.control}` : ''}`, threat ? 'weed' : 'id')}>Save note</button>
-              {crop && !threat && <button className="btn ghost" onClick={() => { addPlanting(crop.id); setSaved(`${crop.name} added to plan`); }}>+ Plan</button>}
+              <button className="btn ghost sm" onClick={() => save(r.common || r.latin, `${r.latin} (${pct}%)${threat ? `\n${t('id.harmful', { kind: t(`kind.${threat.kind}`) })}. ${t('id.control')}: ${threat.control}` : ''}`, threat ? 'weed' : 'id')}>
+                <Save size={16} /> {t('id.saveNote')}
+              </button>
+              {crop && !threat && (
+                <button className="btn ghost sm" onClick={() => { addPlanting(crop.id); setSaved(t('id.addedToPlan', { name: crop.name })); }}>
+                  <Plus size={16} /> {t('common.plan')}
+                </button>
+              )}
             </div>
           </div>
         );
@@ -120,11 +146,13 @@ export default function Identify({ settings, addNote, addPlanting, goTo }) {
             <strong className="grow">{r.name}</strong>
             <span className="score">{Math.round(r.score * 100)}%</span>
           </div>
-          <button className="btn ghost" onClick={() => save(r.name, `Possible disease: ${r.name} (${Math.round(r.score * 100)}%)`, 'disease')}>Save note</button>
+          <button className="btn ghost sm" onClick={() => save(r.name, `${r.name} (${Math.round(r.score * 100)}%)`, 'disease')}>
+            <Save size={16} /> {t('id.saveNote')}
+          </button>
         </div>
       ))}
       {results && mode === 'disease' && results.length > 0 && (
-        <button className="btn ghost" onClick={() => goTo('threats')}>Compare with the disease guide</button>
+        <button className="btn ghost" onClick={() => goTo('threats')}><BookOpen size={18} /> {t('id.compareGuide')}</button>
       )}
     </div>
   );

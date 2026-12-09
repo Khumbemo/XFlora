@@ -1,26 +1,82 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { CalendarDays, Sprout, ScanLine, Images, NotebookPen, ShieldAlert, Settings as SettingsIcon } from 'lucide-react';
 import { useStored, uid } from './lib/store.js';
 import { toISODate } from './lib/recommend.js';
+import { resolveTheme } from './data/themes.js';
+import { I18nProvider, useT } from './i18n/index.jsx';
 import Today from './components/Today.jsx';
 import Identify from './components/Identify.jsx';
 import Plan from './components/Plan.jsx';
+import Gallery from './components/Gallery.jsx';
 import Notes from './components/Notes.jsx';
 import Threats from './components/Threats.jsx';
 import Settings from './components/Settings.jsx';
+import Splash from './components/Splash.jsx';
+import AuthScreen from './components/AuthScreen.jsx';
+import AdminPanel from './components/AdminPanel.jsx';
+import { AuthProvider, useAuth } from './lib/auth.jsx';
 
 const TABS = [
-  { id: 'today', label: 'Calendar', icon: '📅' },
-  { id: 'identify', label: 'Identify', icon: '📷' },
-  { id: 'plan', label: 'Plan', icon: '🌱' },
-  { id: 'notes', label: 'Notes', icon: '📝' },
-  { id: 'threats', label: 'Weeds', icon: '⚠️' },
+  { id: 'today', key: 'nav.calendar', Icon: CalendarDays },
+  { id: 'plan', key: 'nav.plan', Icon: Sprout },
+  { id: 'identify', key: 'nav.identify', Icon: ScanLine },
+  { id: 'gallery', key: 'nav.gallery', Icon: Images },
+  { id: 'notes', key: 'nav.notes', Icon: NotebookPen },
+  { id: 'threats', key: 'nav.weeds', Icon: ShieldAlert },
 ];
 
+const DEFAULT_SETTINGS = { hemisphere: 'north', apiKey: '', farmName: '', lang: 'en', theme: 'auto' };
+
 export default function App() {
+  const [settings, setSettings] = useStored('settings', DEFAULT_SETTINGS);
+  const s = { ...DEFAULT_SETTINGS, ...settings };
+  return (
+    <I18nProvider lang={s.lang}>
+      <AuthProvider>
+        <Gate settings={s} setSettings={setSettings} />
+      </AuthProvider>
+    </I18nProvider>
+  );
+}
+
+// Opening animation → (admin log-in | sign up / log in / guest) → app.
+function Gate({ settings, setSettings }) {
+  const auth = useAuth();
+  const [splash, setSplash] = useState(true);
+  const endSplash = useCallback(() => setSplash(false), []);
+  const [adminMode, setAdminMode] = useState(() => window.location.hash === '#admin');
+  const theme = resolveTheme(settings.theme, settings.hemisphere);
+  const themeStyle = { ...theme.vars, '--wallpaper': `url(${theme.wallpaper})` };
+  const setLang = (lang) => setSettings((x) => ({ ...x, lang }));
+  const enterAdmin = () => { window.location.hash = 'admin'; setAdminMode(true); };
+  const exitAdmin = () => { history.replaceState(null, '', window.location.pathname); setAdminMode(false); };
+
+  let screen;
+  if (!auth.ready) screen = null;
+  else if (adminMode) {
+    screen = auth.isAdmin
+      ? <AdminPanel onExit={exitAdmin} />
+      : <div className="app" style={themeStyle}><AuthScreen admin lang={settings.lang} setLang={setLang} onExitAdmin={exitAdmin} /></div>;
+  } else if (!auth.signedIn) {
+    screen = <div className="app" style={themeStyle}><AuthScreen lang={settings.lang} setLang={setLang} onAdminMode={enterAdmin} /></div>;
+  } else {
+    screen = <Shell settings={settings} setSettings={setSettings} />;
+  }
+
+  return (
+    <div style={adminMode ? themeStyle : undefined}>
+      {screen}
+      {splash && <Splash onDone={endSplash} />}
+    </div>
+  );
+}
+
+function Shell({ settings, setSettings }) {
+  const t = useT();
   const [tab, setTab] = useState('today');
-  const [settings, setSettings] = useStored('settings', { hemisphere: 'north', apiKey: '', farmName: '' });
   const [plan, setPlan] = useStored('plan', []);
   const [notes, setNotes] = useStored('notes', []);
+  const theme = resolveTheme(settings.theme, settings.hemisphere);
 
   const addPlanting = (flowerId, plantDate = toISODate(new Date()), bed = '') =>
     setPlan((p) => [...p, { id: uid(), flowerId, plantDate, bed, notes: '', status: 'planned' }]);
@@ -28,33 +84,40 @@ export default function App() {
   const addNote = (note) =>
     setNotes((n) => [{ id: uid(), date: new Date().toISOString(), ...note }, ...n]);
 
-  const shared = { settings, plan, setPlan, notes, setNotes, addPlanting, addNote, goTo: setTab };
+  const go = (id) => { setTab(id); window.scrollTo(0, 0); };
+  const shared = { settings, plan, setPlan, notes, setNotes, addPlanting, addNote, goTo: go, theme };
 
   return (
-    <div className="app">
+    <div className="app" style={{ ...theme.vars, '--wallpaper': `url(${theme.wallpaper})` }}>
       <header className="topbar">
-        <div className="brand">
-          <img src="/icon.svg" alt="" width="28" height="28" />
+        <button className="brand" onClick={() => go('today')}>
+          <img src="/icon.svg" alt="" width="30" height="30" />
           <span>XFlora</span>
           {settings.farmName && <small>· {settings.farmName}</small>}
-        </div>
-        <button className="icon-btn" aria-label="Settings" onClick={() => setTab('settings')}>⚙️</button>
+        </button>
+        <button className="icon-btn boxed" aria-label={t('common.settings')} onClick={() => go('settings')}>
+          <SettingsIcon size={20} strokeWidth={1.8} />
+        </button>
       </header>
 
       <main className="content">
         {tab === 'today' && <Today {...shared} />}
         {tab === 'identify' && <Identify {...shared} />}
         {tab === 'plan' && <Plan {...shared} />}
+        {tab === 'gallery' && <Gallery {...shared} />}
         {tab === 'notes' && <Notes {...shared} />}
         {tab === 'threats' && <Threats {...shared} />}
-        {tab === 'settings' && <Settings settings={settings} setSettings={setSettings} plan={plan} notes={notes} setPlan={setPlan} setNotes={setNotes} />}
+        {tab === 'settings' && (
+          <Settings settings={settings} setSettings={setSettings} plan={plan} notes={notes}
+            setPlan={setPlan} setNotes={setNotes} theme={theme} />
+        )}
       </main>
 
       <nav className="tabbar">
-        {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
-            <span aria-hidden="true">{t.icon}</span>
-            {t.label}
+        {TABS.map(({ id, key, Icon }) => (
+          <button key={id} className={tab === id ? 'active' : ''} onClick={() => go(id)}>
+            <span className="tab-icon"><Icon size={21} strokeWidth={1.8} /></span>
+            <span className="tab-label">{t(key)}</span>
           </button>
         ))}
       </nav>

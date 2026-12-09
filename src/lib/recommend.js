@@ -15,8 +15,15 @@ export function addDays(date, days) {
   return d;
 }
 
+let LOCALE;
+export function setDateLocale(locale) { LOCALE = locale; }
+
 export function fmtDate(d) {
-  return new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+export function monthName(i) {
+  return new Date(2026, i, 1).toLocaleDateString(LOCALE, { month: 'short' });
 }
 
 export function toISODate(d) {
@@ -49,21 +56,21 @@ export function recommend(date, hemisphere, plan = []) {
       let score = DEMAND[f.demand] * 2;
       if (gap > 0) {
         score += gap * 1.5;
-        reasons.push(`fills ${gap} empty bloom month${gap > 1 ? 's' : ''} in your plan`);
+        reasons.push(['reason.fillsGap', { n: gap }]);
       }
       if (f.daysToBloom <= 80) {
         score += 2;
-        reasons.push('quick crop');
+        reasons.push(['reason.quick']);
       }
       if (f.vaseLife >= 10) {
         score += 1;
-        reasons.push(`long vase life (${f.vaseLife} days)`);
+        reasons.push(['reason.longVase', { n: f.vaseLife }]);
       }
       if (planted.has(f.id)) {
         score -= 2;
-        reasons.push('already in your plan – sow again for succession');
+        reasons.push(['reason.already']);
       }
-      if (DEMAND[f.demand] >= 3) reasons.unshift(`${f.demand} demand`);
+      if (DEMAND[f.demand] >= 3) reasons.unshift(['reason.demand.' + f.demand.replace(' ', '_')]);
       return { flower: f, score, harvest, reasons };
     })
     .sort((a, b) => b.score - a.score);

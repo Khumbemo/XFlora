@@ -1,0 +1,107 @@
+-- XFlora database: accounts, admin role and the online gallery.
+-- Run this once in the Supabase SQL editor (Dashboard → SQL Editor → New query).
+
+------------------------------------------------------------
+-- Profiles (one per account). Role is 'florist' or 'admin'.
+------------------------------------------------------------
+create table if not exists public.profiles (
+  id            uuid primary key references auth.users (id) on delete cascade,
+  display_name  text check (char_length(display_name) <= 60),
+  shop          text check (char_length(shop) <= 80),
+  role          text not null default 'florist' check (role in ('florist', 'admin')),
+  created_at    timestamptz not null default now()
+);
+alter table public.profiles enable row level security;
+
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
+$$;
+
+create policy "read own profile or admin reads all" on public.profiles
+  for select using (id = auth.uid() or public.is_admin());
+create policy "update own profile" on public.profiles
+  for update using (id = auth.uid()) with check (id = auth.uid());
+
+-- Users may change only their name and shop, never their role.
+revoke update on public.profiles from authenticated, anon;
+grant update (display_name, shop) on public.profiles to authenticated;
+
+-- Create a profile automatically for each new account.
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, display_name)
+  values (new.id, left(coalesce(new.raw_user_meta_data ->> 'display_name', split_part(new.email, '@', 1)), 60));
+  return new;
+end;
+$$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Admins can promote or demote other accounts.
+create or replace function public.set_role(target uuid, new_role text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  if target = auth.uid() then raise exception 'cannot change your own role'; end if;
+  update public.profiles set role = new_role where id = target;
+end;
+$$;
+revoke execute on function public.set_role(uuid, text) from public, anon;
+grant execute on function public.set_role(uuid, text) to authenticated;
+
+------------------------------------------------------------
+-- Gallery posts
+------------------------------------------------------------
+create table if not exists public.posts (
+  id          uuid primary key default gen_random_uuid(),
+  created_at  timestamptz not null default now(),
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  flower      text not null check (char_length(flower) between 1 and 80),
+  caption     text check (char_length(caption) <= 500),
+  shop        text check (char_length(shop) <= 80),
+  location    text check (char_length(location) <= 80),
+  price       text check (char_length(price) <= 40),
+  contact     text check (char_length(contact) <= 120),
+  image_url   text not null,
+  likes       integer not null default 0
+);
+alter table public.posts enable row level security;
+
+create policy "posts are public" on public.posts for select using (true);
+create policy "signed-in florists can post" on public.posts
+  for insert to authenticated with check (user_id = auth.uid() and likes = 0);
+create policy "authors and admins can delete" on public.posts
+  for delete to authenticated using (user_id = auth.uid() or public.is_admin());
+
+-- Likes go through this function so clients cannot set arbitrary counts.
+create or replace function public.like_post(post_id uuid)
+returns integer language sql security definer set search_path = public as $$
+  update public.posts set likes = likes + 1 where id = post_id returning likes;
+$$;
+revoke execute on function public.like_post(uuid) from public, anon;
+grant execute on function public.like_post(uuid) to authenticated;
+
+-- Live feed updates.
+alter publication supabase_realtime add table public.posts;
+
+------------------------------------------------------------
+-- Photo storage (public bucket, JPEG only, 2 MB max)
+------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('flowers', 'flowers', true, 2097152, array['image/jpeg'])
+on conflict (id) do nothing;
+
+create policy "signed-in florists upload photos" on storage.objects
+  for insert to authenticated with check (bucket_id = 'flowers');
+create policy "owners and admins delete photos" on storage.objects
+  for delete to authenticated using (bucket_id = 'flowers' and (owner = auth.uid() or public.is_admin()));
+
+------------------------------------------------------------
+-- Make yourself admin: sign up in the app first, then run this
+-- with your own email address.
+------------------------------------------------------------
+-- update public.profiles set role = 'admin'
+--   where id = (select id from auth.users where email = 'you@example.com');
