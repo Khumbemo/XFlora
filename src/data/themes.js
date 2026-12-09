@@ -24,7 +24,8 @@ export const THEMES = {
   },
 };
 
-export const THEME_IDS = ['auto', 'forest', 'spring', 'summer', 'autumn', 'winter'];
+// Tiles shown in Settings. 'auto' (follow the season) stays valid for old settings but has no tile.
+export const THEME_IDS = ['custom', 'forest', 'spring', 'summer', 'autumn', 'winter'];
 
 // Season for today's date, using northern-hemisphere catalog months.
 export function currentSeason(hemisphere, date = new Date()) {
@@ -35,7 +36,8 @@ export function currentSeason(hemisphere, date = new Date()) {
   return 'winter';
 }
 
-export function resolveTheme(themeId, hemisphere) {
+export function resolveTheme(themeId, hemisphere, custom) {
+  if (themeId === 'custom' && custom?.src) return { id: 'custom', wallpaper: custom.src, vars: custom.vars };
   const id = themeId === 'auto' || !THEMES[themeId] ? currentSeason(hemisphere) : themeId;
   return { id, ...THEMES[id] };
 }

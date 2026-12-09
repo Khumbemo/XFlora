@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { CalendarDays, Sprout, ScanLine, Images, NotebookPen, ShieldAlert, Settings as SettingsIcon } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { CalendarDays, Sprout, ScanLine, Images, NotebookPen, ShieldAlert, Settings as SettingsIcon, CircleHelp } from 'lucide-react';
 import { useStored, uid } from './lib/store.js';
 import { toISODate } from './lib/recommend.js';
 import { resolveTheme } from './data/themes.js';
@@ -11,6 +11,7 @@ import Gallery from './components/Gallery.jsx';
 import Notes from './components/Notes.jsx';
 import Threats from './components/Threats.jsx';
 import Settings from './components/Settings.jsx';
+import Help from './components/Help.jsx';
 import Logo from './components/Logo.jsx';
 import Splash from './components/Splash.jsx';
 import AuthScreen from './components/AuthScreen.jsx';
@@ -46,9 +47,14 @@ function Gate({ settings, setSettings }) {
   const [splash, setSplash] = useState(true);
   const endSplash = useCallback(() => setSplash(false), []);
   const [adminMode, setAdminMode] = useState(() => window.location.hash === '#admin');
-  const theme = resolveTheme(settings.theme, settings.hemisphere);
+  const theme = resolveTheme(settings.theme, settings.hemisphere, settings.customWallpaper);
   const themeStyle = { ...theme.vars, '--wallpaper': `url(${theme.wallpaper})` };
   const setLang = (lang) => setSettings((x) => ({ ...x, lang }));
+  useEffect(() => {
+    const onHash = () => setAdminMode(window.location.hash === '#admin');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
   const enterAdmin = () => { window.location.hash = 'admin'; setAdminMode(true); };
   const exitAdmin = () => { history.replaceState(null, '', window.location.pathname); setAdminMode(false); };
 
@@ -77,7 +83,7 @@ function Shell({ settings, setSettings }) {
   const [tab, setTab] = useState('today');
   const [plan, setPlan] = useStored('plan', []);
   const [notes, setNotes] = useStored('notes', []);
-  const theme = resolveTheme(settings.theme, settings.hemisphere);
+  const theme = resolveTheme(settings.theme, settings.hemisphere, settings.customWallpaper);
 
   const addPlanting = (flowerId, plantDate = toISODate(new Date()), bed = '') =>
     setPlan((p) => [...p, { id: uid(), flowerId, plantDate, bed, notes: '', status: 'planned' }]);
@@ -96,9 +102,14 @@ function Shell({ settings, setSettings }) {
           <span>XFlora</span>
           {settings.farmName && <small>· {settings.farmName}</small>}
         </button>
-        <button className="icon-btn boxed" aria-label={t('common.settings')} onClick={() => go('settings')}>
-          <SettingsIcon size={20} strokeWidth={1.8} />
-        </button>
+        <div className="row gap-sm">
+          <button className="icon-btn boxed" aria-label={t('help.title')} onClick={() => go('help')}>
+            <CircleHelp size={20} strokeWidth={1.8} />
+          </button>
+          <button className="icon-btn boxed" aria-label={t('common.settings')} onClick={() => go('settings')}>
+            <SettingsIcon size={20} strokeWidth={1.8} />
+          </button>
+        </div>
       </header>
 
       <main className="content">
@@ -108,9 +119,10 @@ function Shell({ settings, setSettings }) {
         {tab === 'gallery' && <Gallery {...shared} />}
         {tab === 'notes' && <Notes {...shared} />}
         {tab === 'threats' && <Threats {...shared} />}
+        {tab === 'help' && <Help goTo={go} />}
         {tab === 'settings' && (
           <Settings settings={settings} setSettings={setSettings} plan={plan} notes={notes}
-            setPlan={setPlan} setNotes={setNotes} theme={theme} />
+            setPlan={setPlan} setNotes={setNotes} theme={theme} goTo={go} />
         )}
       </main>
 

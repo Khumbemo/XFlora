@@ -467,3 +467,53 @@ body { background: transparent; }
 .tabbar button.active { color: var(--lime-dark); }
 .tabbar button.active .tab-icon { background: color-mix(in srgb, var(--lime) 24%, #fff 30%); }
 .btn.light { color: var(--ink); border-color: color-mix(in srgb, var(--lime) 50%, transparent); }
+
+/* ---------- Settings groups ---------- */
+.settings-group { display: flex; flex-direction: column; gap: 10px; }
+.settings-group + .settings-group { margin-top: 6px; }
+.group-title {
+  margin: 4px 4px 0; font-family: var(--font-body); font-size: .78rem; font-weight: 800;
+  letter-spacing: .12em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.5);
+}
+.settings-link {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 2px; border: 0; background: none;
+  font: inherit; color: inherit; text-align: left; cursor: pointer; border-top: 1px solid var(--line);
+}
+.settings-link:first-child { border-top: 0; }
+.settings-link.static { cursor: default; }
+.settings-link > svg:first-child { color: var(--lime-dark); flex-shrink: 0; }
+.settings-link > svg:last-child { color: var(--muted); }
+.block { display: block; }
+.credits { border-top: 1px solid var(--line); padding-top: 10px; }
+.credits a { color: inherit; }
+.status-line { display: flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 700; border-radius: 10px; padding: 8px 10px; }
+.status-line.on { background: #e5f4e2; color: #2f7a35; }
+.status-line.off { background: #fdf0dc; color: #9a5d06; }
+.row.wrap { flex-wrap: wrap; }
+.gap-sm { gap: 8px; }
+.badge.admin { margin-left: 6px; }
+
+/* ---------- Help guide ---------- */
+.help-list { display: flex; flex-direction: column; gap: 10px; }
+.help-topic { padding: 0; overflow: hidden; }
+.help-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.help-icon { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; background: var(--lime-soft); color: var(--lime-dark); }
+.help-head .chev { color: var(--muted); transition: transform .2s; }
+.help-topic.open .chev { transform: rotate(180deg); }
+.help-body { padding: 0 16px 16px 64px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.help-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; }
+.help-steps li::marker { color: var(--lime-dark); font-weight: 800; }
+.faq { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.faq dt { font-weight: 700; }
+.faq dd { margin: 2px 0 0; color: var(--muted); line-height: 1.45; }
+@media (max-width: 480px) { .help-body { padding-left: 16px; } }
+
+/* ---------- Custom wallpaper tile ---------- */
+.theme-tile.custom.empty {
+  background: linear-gradient(135deg, #ffd6e2, #fff0c4 35%, #d8f0d2 65%, #d6e8fb);
+  border: 2px dashed color-mix(in srgb, var(--lime) 60%, transparent);
+}
+.theme-tile.custom.empty .name { color: var(--ink); text-shadow: none; background: rgba(255,255,255,.75); }
+.custom-add { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 22px; color: var(--lime-dark); }
+.theme-tile.custom.empty::before { display: none; }
+.theme-tile.custom.empty .name { padding: 2px 8px; border-radius: 999px; }
