@@ -5,6 +5,7 @@ import { recipeCost, canMake, stemForecast, avgPrices } from '../lib/forecast.js
 import { fmtMoney } from '../lib/harvest.js';
 import { uid } from '../lib/store.js';
 import { useT } from '../i18n/index.jsx';
+import { MEANINGS } from '../data/meanings.js';
 
 const ROLES = ['focal', 'secondary', 'filler', 'foliage'];
 const blank = () => ({ id: null, name: '', items: [], materials: '', labour: '20' });
@@ -98,6 +99,9 @@ export default function Recipes({ recipes, setRecipes, plan, harvests, settings 
                   <span key={i} className={`chip role-${it.role}`}><Flower size={13} /> {it.stems} × {byId[it.flowerId]?.name}</span>
                 ))}
               </div>
+              {r.items.some((it) => MEANINGS[it.flowerId]) && (
+                <div className="small"><i>{t('mean.card')}: {[...new Set(r.items.map((it) => it.flowerId))].filter((id) => MEANINGS[id]).slice(0, 3).map((id) => `${byId[id].name} – ${MEANINGS[id].toLowerCase()}`).join('; ')}</i></div>
+              )}
               <div className="muted small">
                 {t('rec.breakdown', { flowers: fmtMoney(c.flowers, cur), materials: fmtMoney(c.materials, cur), labour: fmtMoney(c.labour, cur) })}
               </div>

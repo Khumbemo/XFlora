@@ -8,7 +8,7 @@ import { useT } from '../i18n/index.jsx';
 import YearReport from './YearReport.jsx';
 
 // Harvest & sales log: record stems cut and sold per flower, see monthly totals.
-export default function Harvest({ plan, harvests, setHarvests, settings }) {
+export default function Harvest({ plan, harvests, setHarvests, settings, expenses = [] }) {
   const t = useT();
   const cur = settings.currency || 'USD';
   const now = new Date();
@@ -60,7 +60,7 @@ export default function Harvest({ plan, harvests, setHarvests, settings }) {
         <button className={period === 'year' ? 'on' : ''} onClick={() => setPeriod('year')}>{t('report.year')}</button>
       </div>
 
-      {period === 'year' ? <YearReport harvests={harvests} settings={settings} /> : (<>
+      {period === 'year' ? <YearReport harvests={harvests} settings={settings} expenses={expenses} /> : (<>
       <div className="card month-nav">
         <button className="icon-btn round" aria-label={t('h.prev')} onClick={() => shift(-1)}><ChevronLeft size={18} /></button>
         <strong>{monthName(view.m)} {view.y}</strong>

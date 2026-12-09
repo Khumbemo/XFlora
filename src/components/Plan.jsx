@@ -1,11 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Plus, Trash2, ArrowRight, Sprout, Scissors, LayoutGrid, Package, ClipboardList, TriangleAlert, TrendingUp, BookHeart, Info } from 'lucide-react';
+import { Plus, Trash2, ArrowRight, Sprout, Scissors, LayoutGrid, Package, TriangleAlert, TrendingUp, Info } from 'lucide-react';
 import Harvest from './Harvest.jsx';
 import Beds from './Beds.jsx';
 import Stock from './Stock.jsx';
-import Orders from './Orders.jsx';
 import Forecast from './Forecast.jsx';
-import Recipes from './Recipes.jsx';
 import { CareDetails } from './Care.jsx';
 import { bedNames, stockStatus } from '../lib/farm.js';
 import { FLOWERS, FLOWERS_AZ, byId } from '../data/flowers.js';
@@ -18,17 +16,18 @@ const VIEWS = [
   { id: 'plantings', key: 'h.tabPlantings', Icon: Sprout },
   { id: 'beds', key: 'beds.tab', Icon: LayoutGrid },
   { id: 'forecast', key: 'fc.tab', Icon: TrendingUp },
-  { id: 'recipes', key: 'rec.tab', Icon: BookHeart },
-  { id: 'orders', key: 'orders.tab', Icon: ClipboardList },
   { id: 'stock', key: 'stock.tab', Icon: Package },
   { id: 'harvest', key: 'h.tabHarvest', Icon: Scissors },
 ];
 
-export default function Plan({ settings, plan, setPlan, addPlanting, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, recipes, setRecipes, initialView }) {
+export default function Plan({ settings, plan, setPlan, addPlanting, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, recipes, setRecipes, expenses = [], initialView }) {
   const [careOpen, setCareOpen] = useState(null);
   const t = useT();
   const [view, setView] = useState(VIEWS.some((v) => v.id === initialView) ? initialView : 'plantings');
   const [qty, setQty] = useState('');
+  const [repeat, setRepeat] = useState('1');
+  const [every, setEvery] = useState('2');
+  const [addedMsg, setAddedMsg] = useState('');
   const bedList = useMemo(() => bedNames(beds, plan), [beds, plan]);
   const short = useMemo(() => new Set(stockStatus(stock, plan).filter((r) => r.short).map((r) => r.flowerId)), [stock, plan]);
   const [flowerId, setFlowerId] = useState(FLOWERS[0].id);
@@ -61,12 +60,11 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
         ))}
       </div>
 
-      {view === 'harvest' && <Harvest plan={plan} harvests={harvests} setHarvests={setHarvests} settings={settings} />}
+      {view === 'harvest' && <Harvest plan={plan} harvests={harvests} setHarvests={setHarvests} settings={settings} expenses={expenses} />}
       {view === 'beds' && <Beds beds={beds} setBeds={setBeds} plan={plan} setPlan={setPlan} settings={settings} addPlanting={addPlanting} />}
       {view === 'stock' && <Stock stock={stock} setStock={setStock} plan={plan} />}
-      {view === 'orders' && <Orders orders={orders} setOrders={setOrders} plan={plan} settings={settings} recipes={recipes} />}
       {view === 'forecast' && <Forecast plan={plan} settings={settings} orders={orders} recipes={recipes} />}
-      {view === 'recipes' && <Recipes recipes={recipes} setRecipes={setRecipes} plan={plan} harvests={harvests} settings={settings} />}
+
       {view === 'plantings' && (<>
 
       <div className="card">
@@ -87,8 +85,27 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
           <label>{t('plan.qty')}
             <input type="number" min="0" inputMode="numeric" value={qty} placeholder={t('plan.qtyPh')} onChange={(e) => setQty(e.target.value)} />
           </label>
+          <label>{t('succ.times')}
+            <select value={repeat} onChange={(e) => setRepeat(e.target.value)}>
+              {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n === 1 ? t('succ.once') : t('succ.nTimes', { n })}</option>)}
+            </select>
+          </label>
+          {repeat !== '1' && (
+            <label>{t('succ.every')}
+              <select value={every} onChange={(e) => setEvery(e.target.value)}>
+                {[1, 2, 3, 4, 6].map((n) => <option key={n} value={n}>{t('succ.weeks', { n })}</option>)}
+              </select>
+            </label>
+          )}
         </div>
-        <button className="btn" onClick={() => { addPlanting(flowerId, date, bed.trim(), Math.max(0, Math.round(Number(qty) || 0))); setBed(''); setQty(''); }}><Plus size={18} /> {t('common.add')}</button>
+        {repeat !== '1' && <p className="muted small">{t('succ.hint', { n: repeat, w: every, last: fmtDate(addDays(date, (Number(repeat) - 1) * Number(every) * 7)) })}</p>}
+        <button className="btn" onClick={() => {
+          const n = Number(repeat) || 1, q = Math.max(0, Math.round(Number(qty) || 0));
+          for (let i = 0; i < n; i++) addPlanting(flowerId, toISODate(addDays(date, i * Number(every) * 7)), bed.trim(), q);
+          setBed(''); setQty(''); setRepeat('1');
+          setAddedMsg(t('succ.added', { n, name: byId[flowerId].name }));
+        }}><Plus size={18} /> {t('common.add')}</button>
+        {addedMsg && <p className="small ok-text">{addedMsg}</p>}
       </div>
 
       <div className="row">

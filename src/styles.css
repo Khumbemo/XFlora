@@ -682,3 +682,56 @@ ul.plain { margin: 6px 0 0; padding-left: 20px; }
 @media (max-width: 520px) { .rec-item { grid-template-columns: 1fr 1fr; } }
 .chip.role-focal { background: color-mix(in srgb, var(--lime) 30%, #fff); }
 .chip.role-foliage { background: #e3efdc; }
+
+/* ---------- Succession, colour finder ---------- */
+.ok-text { color: #2f7a3f; font-weight: 600; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.swatch { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 6px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.7); font: inherit; font-size: .82rem; cursor: pointer; color: var(--ink); }
+.swatch span { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); }
+.swatch.on { border-color: var(--lime-dark); background: var(--lime-soft); font-weight: 700; box-shadow: 0 0 0 2px color-mix(in srgb, var(--lime) 45%, transparent); }
+.dots { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); display: inline-block; }
+
+/* ---------- Customers ---------- */
+.card a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.card a:hover { text-decoration: underline; }
+
+/* ---------- Cooler ---------- */
+.cool-row { border-left: 5px solid #2f9e5a; }
+.cool-row.soon { border-left-color: #e0a526; }
+.cool-row.past { border-left-color: #b42318; }
+
+/* ---------- Market checklist ---------- */
+.checklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 12px; }
+.check-row { display: flex; align-items: center; justify-content: space-between; }
+.check-btn { display: flex; align-items: center; gap: 8px; border: 0; background: none; font: inherit; color: inherit; padding: 6px 0; cursor: pointer; text-align: left; }
+.check-row.done .check-btn span { text-decoration: line-through; opacity: .6; }
+.check-row.done svg { color: var(--lime-dark); }
+
+/* ---------- Pricing ---------- */
+.price-big { font-family: var(--font-display, serif); font-size: 2.2rem; font-weight: 700; margin: 0 0 8px; color: var(--lime-dark); }
+.price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.price-ch { display: flex; flex-direction: column; gap: 3px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.6); }
+.price-ch b { font-size: 1.15rem; }
+.price-ch label.mini { display: flex; align-items: center; gap: 4px; font-size: .8rem; }
+.price-ch input { width: 70px; padding: 4px 6px; }
+
+/* ---------- Quotes ---------- */
+.quote-line { display: grid; grid-template-columns: minmax(0, 1fr) 70px 100px auto; gap: 6px; align-items: center; }
+.print-doc { display: none; }
+
+@media print {
+  body.printing-doc .app > *:not(.content), body.printing-doc .content > .stack > *:not(.print-doc) { display: none !important; }
+  body.printing-doc .print-doc { display: block; color: #111; font-size: 12pt; }
+  .print-doc header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #ddd; padding-bottom: 12px; margin-bottom: 16px; }
+  .print-doc h1 { margin: 0; font-size: 22pt; text-transform: uppercase; letter-spacing: .08em; }
+  .print-doc h2 { margin: 0; }
+  .print-doc .doc-meta { text-align: right; }
+  .print-doc table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  .print-doc th, .print-doc td { padding: 6px 8px; border-bottom: 1px solid #ddd; text-align: right; }
+  .print-doc th:first-child, .print-doc td:first-child { text-align: left; }
+  .print-doc tfoot td { border: 0; }
+  .print-doc tr.grand td { font-weight: 700; font-size: 13pt; border-top: 2px solid #111; }
+  .print-doc .thanks { margin-top: 24px; font-style: italic; }
+  body.printing-doc .stack { gap: 0 !important; }
+}

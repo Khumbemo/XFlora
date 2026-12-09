@@ -13,7 +13,7 @@ export const ORDER_KINDS = ['wedding', 'event', 'bouquet', 'subscription', 'mark
 const blank = () => ({ customer: '', due: toISODate(addDays(new Date(), 14)), kind: 'bouquet', stems: '', price: '', contact: '', notes: '', recipeId: '', qty: '1' });
 
 // Customer orders, each showing what will be in bloom on its due date.
-export default function Orders({ orders, setOrders, plan, settings, recipes = [] }) {
+export default function Orders({ orders, setOrders, plan, settings, recipes = [], customers = [] }) {
   const t = useT();
   const cur = settings.currency || 'USD';
   const [form, setForm] = useState(blank);
@@ -36,7 +36,7 @@ export default function Orders({ orders, setOrders, plan, settings, recipes = []
     const suggested = recipe ? Math.round(recipeCost(recipe).price * qty * 100) / 100 : 0;
     const stemsFromRecipe = recipe ? recipe.items.reduce((s, it) => s + it.stems, 0) * qty : 0;
     setOrders((o) => [...o, {
-      id: uid(), customer: form.customer.trim(), due: form.due, kind: form.kind,
+      id: uid(), customer: form.customer.trim(), customerId: customers.find((c) => c.name.toLowerCase() === form.customer.trim().toLowerCase())?.id || '', due: form.due, kind: form.kind,
       stems: Math.max(0, Math.round(Number(form.stems) || 0)) || stemsFromRecipe, price: Math.max(0, Number(form.price) || 0) || suggested,
       recipeId: recipe ? recipe.id : '', qty: recipe ? qty : 0,
       contact: form.contact.trim(), notes: form.notes.trim(), status: 'open',
@@ -52,7 +52,8 @@ export default function Orders({ orders, setOrders, plan, settings, recipes = []
       <form className="card" onSubmit={add}>
         <h3>{t('orders.add')}</h3>
         <div className="form">
-          <label>{t('orders.customer')} *<input maxLength={80} {...field('customer')} /></label>
+          <label>{t('orders.customer')} *<input maxLength={80} list="order-customers" {...field('customer')} /></label>
+          <datalist id="order-customers">{customers.map((c) => <option key={c.id} value={c.name} />)}</datalist>
           <label>{t('orders.due')}<input type="date" required {...field('due')} /></label>
           <label>{t('orders.kind')}
             <select {...field('kind')}>{ORDER_KINDS.map((k) => <option key={k} value={k}>{t(`orderKind.${k}`)}</option>)}</select>

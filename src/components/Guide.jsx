@@ -14,5 +14,5 @@ export default function Guide({ initialView, ...props }) {
       <button className={view === 'threats' ? 'on' : ''} onClick={() => setView('threats')}><ShieldAlert size={17} /> {t('care.tabThreats')}</button>
     </div>
   );
-  return view === 'care' ? <Care switcher={switcher} /> : <Threats {...props} switcher={switcher} />;
+  return view === 'care' ? <Care switcher={switcher} settings={props.settings} /> : <Threats {...props} switcher={switcher} />;
 }
