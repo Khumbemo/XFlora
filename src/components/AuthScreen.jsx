@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Mail, Lock, User, Eye, EyeOff, LogIn, UserPlus, UserRound, ShieldCheck, Loader2, ArrowLeft, Languages } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
 import { isOnline } from '../lib/supabase.js';
+import Logo from './Logo.jsx';
 import { LANGS, useT } from '../i18n/index.jsx';
 
 function errorText(t, err) {
@@ -80,7 +81,7 @@ export default function AuthScreen({ lang, setLang, admin = false, onAdminMode, 
 
       <div className="auth-card">
         <div className="auth-brand">
-          <img src="/icon.svg" alt="" width="64" height="64" />
+          <Logo size={64} />
           <h1>XFlora</h1>
           <p>{admin ? t('admin.sub') : t('auth.tagline')}</p>
         </div>

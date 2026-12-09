@@ -3,7 +3,7 @@
   <defs>
     <path id="p" d="M0 -6 C -42 -6 -66 -40 -66 -96 L -66 -150 A 66 66 0 0 1 66 -150 L 66 -96 C 66 -40 42 -6 0 -6Z"/>
   </defs>
-  <rect width="512" height="512" rx="112" fill="#ffffff"/>
+  <rect width="512" height="512" rx="112" fill="#fde4ea"/>
   <g transform="translate(256 256)" style="isolation:isolate">
     <g style="mix-blend-mode:multiply">
       <use href="#p" fill="#ffb72b" fill-opacity=".85"/>
@@ -15,6 +15,6 @@
       <use href="#p" fill="#ff6f9f" fill-opacity=".85" transform="rotate(270)"/>
       <use href="#p" fill="#ff4b4b" fill-opacity=".85" transform="rotate(315)"/>
     </g>
-    <circle r="14" fill="#ffffff"/>
+    <circle r="14" fill="#fde4ea"/>
   </g>
 </svg>

@@ -421,7 +421,7 @@ body { background: transparent; }
   box-shadow: 0 20px 60px rgba(0, 0, 0, .35); border: 1px solid rgba(255,255,255,.6);
 }
 .auth-brand { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.auth-brand img { border-radius: 16px; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
+.auth-brand .logo { border-radius: 16px; }
 .auth-brand h1 { margin: 8px 0 0; font-family: var(--font-display); font-style: italic; font-size: 2.3rem; }
 .auth-brand p { margin: 0; color: var(--muted); }
 .auth-form { display: flex; flex-direction: column; gap: 10px; }
@@ -447,3 +447,23 @@ body { background: transparent; }
 .badge.admin { background: var(--ink); color: var(--lime); }
 .btn.light { color: #fff; border-color: rgba(255,255,255,.4); background: transparent; }
 .admin-app .brand svg { color: var(--lime); }
+
+/* ---------- Logo: tile follows the season theme ---------- */
+.logo { display: block; flex-shrink: 0; border-radius: 22%; box-shadow: 0 0 0 2px color-mix(in srgb, var(--lime) 55%, transparent), 0 6px 18px color-mix(in srgb, var(--lime) 40%, transparent); transition: box-shadow .5s ease; }
+.logo-tile { fill: var(--logo-tile, #fde4ea); transition: fill .5s ease; }
+
+/* ---------- Season-tinted frosted bars ---------- */
+.topbar, .tabbar {
+  background: color-mix(in srgb, var(--logo-tile, #fde4ea) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  color: var(--ink);
+  transition: background .5s ease, border-color .5s ease;
+}
+.topbar { border-bottom: 1px solid color-mix(in srgb, var(--lime) 35%, transparent); box-shadow: 0 4px 18px color-mix(in srgb, var(--lime) 18%, transparent); }
+.tabbar { border-top: 1px solid color-mix(in srgb, var(--lime) 35%, transparent); box-shadow: 0 -4px 18px color-mix(in srgb, var(--lime) 18%, transparent); }
+.topbar .brand { color: var(--ink); }
+.topbar .icon-btn { color: var(--ink); border-color: color-mix(in srgb, var(--lime) 50%, transparent); background: rgba(255,255,255,.45); }
+.tabbar button { color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.tabbar button.active { color: var(--lime-dark); }
+.tabbar button.active .tab-icon { background: color-mix(in srgb, var(--lime) 24%, #fff 30%); }
+.btn.light { color: var(--ink); border-color: color-mix(in srgb, var(--lime) 50%, transparent); }

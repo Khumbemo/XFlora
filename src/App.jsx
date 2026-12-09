@@ -11,6 +11,7 @@ import Gallery from './components/Gallery.jsx';
 import Notes from './components/Notes.jsx';
 import Threats from './components/Threats.jsx';
 import Settings from './components/Settings.jsx';
+import Logo from './components/Logo.jsx';
 import Splash from './components/Splash.jsx';
 import AuthScreen from './components/AuthScreen.jsx';
 import AdminPanel from './components/AdminPanel.jsx';
@@ -91,7 +92,7 @@ function Shell({ settings, setSettings }) {
     <div className="app" style={{ ...theme.vars, '--wallpaper': `url(${theme.wallpaper})` }}>
       <header className="topbar">
         <button className="brand" onClick={() => go('today')}>
-          <img src="/icon.svg" alt="" width="30" height="30" />
+          <Logo size={30} />
           <span>XFlora</span>
           {settings.farmName && <small>· {settings.farmName}</small>}
         </button>
