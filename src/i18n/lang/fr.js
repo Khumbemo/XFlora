@@ -658,5 +658,9 @@ export default {
   "qstatus.draft": "Brouillon",
   "qstatus.sent": "Envoyé",
   "qstatus.accepted": "Accepté",
-  "qstatus.paid": "Payé"
+  "qstatus.paid": "Payé",
+  "stock.short": "il manque {n}",
+  "cust.order1": "1 commande · {value}",
+  "cool.cut1": "Coupées le {date} · hier",
+  "cool.cutToday": "Coupées le {date} · aujourd’hui"
 };

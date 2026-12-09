@@ -60,7 +60,7 @@ export default function Stock({ stock, setStock, plan }) {
             <div key={r.flowerId} className={`card ${r.short ? 'danger' : ''}`}>
               <div className="row">
                 <strong className="grow">{r.flower.name}</strong>
-                <span className={`badge ${r.short ? 'bad' : ''}`}>{t('stock.left', { n: r.left })}</span>
+                <span className={`badge ${r.short ? 'bad' : ''}`}>{r.left < 0 ? t('stock.short', { n: -r.left }) : t('stock.left', { n: r.left })}</span>
               </div>
               <div className="muted small">{t('stock.haveNeed', { have: r.have, need: r.need })}</div>
               {r.items.map((s) => (

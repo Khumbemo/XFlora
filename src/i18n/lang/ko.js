@@ -658,5 +658,9 @@ export default {
   "qstatus.draft": "초안",
   "qstatus.sent": "발송됨",
   "qstatus.accepted": "수락됨",
-  "qstatus.paid": "입금됨"
+  "qstatus.paid": "입금됨",
+  "stock.short": "{n} 부족",
+  "cust.order1": "주문 1건 · {value}",
+  "cool.cut1": "{date} 수확 · 1일 전",
+  "cool.cutToday": "{date} 수확 · 오늘"
 };

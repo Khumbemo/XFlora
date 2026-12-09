@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">XFlora</string>
+    <string name="title_activity_main">XFlora</string>
+    <string name="package_name">com.xflora.planner</string>
+    <string name="custom_url_scheme">com.xflora.planner</string>
+</resources>

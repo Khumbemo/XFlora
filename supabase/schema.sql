@@ -96,11 +96,11 @@ revoke execute on function public.like_post(uuid) from public, anon;
 grant execute on function public.like_post(uuid) to authenticated;
 
 -- Live feed updates.
-do $ begin
+do $$ begin
   if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'posts') then
     alter publication supabase_realtime add table public.posts;
   end if;
-end $;
+end $$;
 
 ------------------------------------------------------------
 -- Reports: signed-in florists flag posts; only admins can read or clear them
@@ -146,3 +146,11 @@ create policy "owners and admins delete photos" on storage.objects
 ------------------------------------------------------------
 -- update public.profiles set role = 'admin'
 --   where id = (select id from auth.users where email = 'you@example.com');
+
+-- Table access for the app's API roles. Row Level Security above still decides which rows each user sees.
+-- (Needed when the project was created without "Grant API access to new tables automatically".)
+grant usage on schema public to anon, authenticated;
+grant select on public.posts to anon, authenticated;
+grant select, insert, delete on public.posts to authenticated;
+grant select, insert on public.profiles to authenticated;
+grant select, insert, delete on public.reports to authenticated;

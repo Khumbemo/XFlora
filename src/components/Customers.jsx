@@ -106,7 +106,7 @@ export default function Customers({ customers, setCustomers, orders, settings })
             <div key={c.id} className="card">
               <div className="row">
                 <strong className="grow">{c.name}</strong>
-                {hist.length > 0 && <span className="badge no-caps">{t('cust.orders', { n: hist.length, value: fmtMoney(spent, cur) })}</span>}
+                {hist.length > 0 && <span className="badge no-caps">{t(hist.length === 1 ? 'cust.order1' : 'cust.orders', { n: hist.length, value: fmtMoney(spent, cur) })}</span>}
               </div>
               <div className="small muted">
                 {c.phone && <a href={`tel:${c.phone}`}><Phone size={13} /> {c.phone}</a>}{c.phone && c.email && ' · '}

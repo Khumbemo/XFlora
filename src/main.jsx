@@ -1,4 +1,5 @@
 import React from 'react';
+import { Capacitor } from '@capacitor/core';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import { loadLang } from './i18n/index.jsx';
@@ -11,6 +12,14 @@ import './styles.css';
 let lang = 'en';
 try { lang = JSON.parse(localStorage.getItem('xflora:settings'))?.lang || 'en'; } catch { /* first run */ }
 await loadLang(lang).catch(() => {});
+
+// Browser: offline cache via the service worker. Store apps: style the phone status bar instead.
+if (Capacitor.isNativePlatform()) {
+  document.documentElement.classList.add('native');
+  import('@capacitor/status-bar').then(({ StatusBar, Style }) => StatusBar.setStyle({ style: Style.Dark })).catch(() => {});
+} else {
+  import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true })).catch(() => {});
+}
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

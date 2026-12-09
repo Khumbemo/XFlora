@@ -3,3 +3,9 @@ dist
 dev-dist
 .env
 .env.local
+
+# Native app builds
+ios/App/CapApp-SPM/symlinks
+*.jks
+*.keystore
+keystore.properties

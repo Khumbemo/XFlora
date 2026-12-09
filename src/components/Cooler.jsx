@@ -52,7 +52,7 @@ export default function Cooler({ cooler, setCooler }) {
                 <div className="row">
                   <div className="grow">
                     <strong>{b.stems} × {byId[b.flowerId]?.name}</strong>
-                    <div className="small muted">{t('cool.cut', { date: fmtDate(b.cutDate), n: b.st.age })}</div>
+                    <div className="small muted">{t(b.st.age === 0 ? 'cool.cutToday' : b.st.age === 1 ? 'cool.cut1' : 'cool.cut', { date: fmtDate(b.cutDate), n: b.st.age })}</div>
                   </div>
                   <span className={`badge no-caps ${b.st.state === 'past' ? 'bad' : ''}`}>
                     {b.st.state === 'past' ? t('cool.past') : b.st.state === 'soon' ? t('cool.soon') : t('cool.sellBy', { date: fmtDate(b.st.sellBy) })}

@@ -735,3 +735,109 @@ ul.plain { margin: 6px 0 0; padding-left: 20px; }
   .print-doc .thanks { margin-top: 24px; font-style: italic; }
   body.printing-doc .stack { gap: 0 !important; }
 }
+
+/* Quote lines on phones: description gets its own row. */
+@media (max-width: 520px) {
+  .quote-line { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .quote-line > input:first-child { grid-column: 1 / -1; }
+}
+
+/* ---------- Readability over the wallpaper ---------- */
+/* Cards: more solid and frosted, so busy photos don't show through the text. */
+.card, .post, .auth-card {
+  background: color-mix(in srgb, var(--logo-tile, #fde4ea) 90%, #fff 6%);
+  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+.card .muted, .post .muted, .card .small.muted, .card.stat span, .rem-when, .rem-care {
+  color: color-mix(in srgb, var(--lime-dark, #b4465f) 35%, var(--ink, #2a2226));
+}
+
+/* Main buttons: a deep shade of the season colour, so they stand out from the pastel cards. */
+.btn { background: color-mix(in srgb, var(--lime-dark) 72%, var(--ink)); color: #fff; box-shadow: 0 3px 10px color-mix(in srgb, var(--ink) 22%, transparent); }
+.btn:hover { background: var(--ink); }
+.btn.ghost { background: rgba(255, 255, 255, .6); color: color-mix(in srgb, var(--lime-dark) 75%, var(--ink)); border-color: color-mix(in srgb, var(--lime-dark) 45%, transparent); box-shadow: none; }
+.btn.ghost:hover { background: #fff; }
+.btn.outline-light, .btn.light { box-shadow: none; }
+
+/* Bottom bar: 7 tabs need every pixel on a phone. */
+.tabbar { padding-left: 2px; padding-right: 2px; }
+.tabbar button { min-width: 0; padding: 5px 0 3px; font-size: .7rem; letter-spacing: -.01em; gap: 3px; }
+.tabbar .tab-icon { width: 40px; height: 28px; }
+.tabbar .tab-label { padding: 0; }
+@media (max-width: 380px) {
+  .tabbar button { font-size: .64rem; }
+  .tabbar .tab-icon { width: 34px; }
+}
+
+/* =========================================================
+   Every phone and tablet
+   ========================================================= */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+img, video, canvas, svg { max-width: 100%; }
+
+/* Small number boxes keep their size inside rows (was stretching and squashing the text beside it). */
+.row .qty-input { width: 84px; flex: none; }
+.row > .grow { min-width: 0; overflow-wrap: anywhere; }
+.row > select { flex: none; max-width: 50%; }
+
+/* Phones: inputs at 16px so iOS does not zoom in when typing; bigger touch targets. */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px; }
+  .icon-btn { min-width: 40px; min-height: 40px; }
+  .btn.sm { min-height: 38px; }
+}
+
+/* Notches and rounded corners: keep content inside the safe area. */
+.topbar { padding-top: calc(12px + env(safe-area-inset-top)); padding-left: calc(18px + env(safe-area-inset-left)); padding-right: calc(18px + env(safe-area-inset-right)); }
+.content > .stack { padding-left: calc(16px + env(safe-area-inset-left)); padding-right: calc(16px + env(safe-area-inset-right)); }
+.tabbar { padding-left: calc(2px + env(safe-area-inset-left)); padding-right: calc(2px + env(safe-area-inset-right)); }
+.content { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+
+/* Narrow phones (iPhone SE, small Android): rows wrap instead of overflowing. */
+@media (max-width: 420px) {
+  .card .row { flex-wrap: wrap; }
+  .card .row > .grow { flex: 1 1 140px; }
+  .hero-band { min-height: 240px; padding: 28px 16px 24px; }
+  .hero-band h1 { font-size: 2rem; }
+  h2 { font-size: 1.4rem; }
+  .stat-grid { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); }
+  .report-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+/* Phones turned sideways: short screen, so a slimmer hero and bars. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hero-band { min-height: 0; padding: 20px 20px 18px; }
+  .hero-band h1 { font-size: 1.8rem; margin-bottom: 6px; }
+  .topbar { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; }
+  .tabbar { padding-top: 2px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+  .tabbar button { flex-direction: row; gap: 4px; font-size: .72rem; padding: 4px 0; }
+  .tabbar .tab-icon { width: 32px; height: 26px; }
+  .content { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
+
+/* Tablets: use the extra width. */
+@media (min-width: 768px) {
+  .app { max-width: 980px; }
+  .content > .stack { padding-left: calc(28px + env(safe-area-inset-left)); padding-right: calc(28px + env(safe-area-inset-right)); padding-top: 24px; }
+  .hero-band { margin: -24px -28px 8px; padding: 56px 36px 40px; min-height: 340px; border-radius: 0 0 28px 28px; }
+  .tabbar { justify-content: center; }
+  .tabbar button { max-width: 110px; font-size: .78rem; }
+  .tabbar .tab-icon { width: 52px; height: 32px; }
+  /* Lists of cards sit side by side. */
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; }
+  .list > .row, .list > label, .list > form { grid-column: 1 / -1; }
+  .stat-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .checklist { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+}
+/* Large tablets and iPad landscape. */
+@media (min-width: 1100px) {
+  .app { max-width: 1180px; }
+  .list { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+}
+/* Empty messages sit on a frosted card so they read over any wallpaper. */
+.empty-state {
+  background: color-mix(in srgb, var(--logo-tile, #fde4ea) 88%, #fff 6%);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-radius: var(--radius); color: color-mix(in srgb, var(--lime-dark) 35%, var(--ink));
+}

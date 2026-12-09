@@ -658,5 +658,9 @@ export default {
   "qstatus.draft": "मसौदा",
   "qstatus.sent": "भेजा",
   "qstatus.accepted": "स्वीकृत",
-  "qstatus.paid": "भुगतान हुआ"
+  "qstatus.paid": "भुगतान हुआ",
+  "stock.short": "{n} कम",
+  "cust.order1": "1 ऑर्डर · {value}",
+  "cool.cut1": "{date} को काटे · 1 दिन पहले",
+  "cool.cutToday": "{date} को काटे · आज"
 };

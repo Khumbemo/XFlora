@@ -672,4 +672,8 @@ export const en = {
   "qstatus.sent": "Sent",
   "qstatus.accepted": "Accepted",
   "qstatus.paid": "Paid",
+  "stock.short": "{n} short",
+  "cust.order1": "1 order · {value}",
+  "cool.cut1": "Cut {date} · 1 day ago",
+  "cool.cutToday": "Cut {date} · today",
 };

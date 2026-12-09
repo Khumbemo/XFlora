@@ -658,5 +658,9 @@ export default {
   "qstatus.draft": "下書き",
   "qstatus.sent": "送付済み",
   "qstatus.accepted": "承諾",
-  "qstatus.paid": "入金済み"
+  "qstatus.paid": "入金済み",
+  "stock.short": "{n} 不足",
+  "cust.order1": "注文 1 件 · {value}",
+  "cool.cut1": "{date} 収穫 · 1 日前",
+  "cool.cutToday": "{date} 収穫 · 今日"
 };

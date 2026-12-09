@@ -658,5 +658,9 @@ export default {
   "qstatus.draft": "草稿",
   "qstatus.sent": "已发送",
   "qstatus.accepted": "已接受",
-  "qstatus.paid": "已付款"
+  "qstatus.paid": "已付款",
+  "stock.short": "缺 {n}",
+  "cust.order1": "1 个订单 · {value}",
+  "cool.cut1": "{date} 采切 · 1 天前",
+  "cool.cutToday": "{date} 采切 · 今天"
 };

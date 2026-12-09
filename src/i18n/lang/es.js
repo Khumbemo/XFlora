@@ -658,5 +658,9 @@ export default {
   "qstatus.draft": "Borrador",
   "qstatus.sent": "Enviado",
   "qstatus.accepted": "Aceptado",
-  "qstatus.paid": "Pagado"
+  "qstatus.paid": "Pagado",
+  "stock.short": "faltan {n}",
+  "cust.order1": "1 pedido · {value}",
+  "cool.cut1": "Cortados {date} · ayer",
+  "cool.cutToday": "Cortados {date} · hoy"
 };
