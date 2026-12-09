@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Plus, Trash2, ArrowRight, Sprout, Scissors, LayoutGrid, Package, ClipboardList, TriangleAlert } from 'lucide-react';
+import { Plus, Trash2, ArrowRight, Sprout, Scissors, LayoutGrid, Package, ClipboardList, TriangleAlert, TrendingUp, BookHeart, Info } from 'lucide-react';
 import Harvest from './Harvest.jsx';
 import Beds from './Beds.jsx';
 import Stock from './Stock.jsx';
 import Orders from './Orders.jsx';
+import Forecast from './Forecast.jsx';
+import Recipes from './Recipes.jsx';
+import { CareDetails } from './Care.jsx';
 import { bedNames, stockStatus } from '../lib/farm.js';
 import { FLOWERS, FLOWERS_AZ, byId } from '../data/flowers.js';
 import { addDays, fmtDate, toISODate, followOnSuggestions } from '../lib/recommend.js';
@@ -14,12 +17,15 @@ const STATUSES = ['planned', 'sown', 'growing', 'harvesting', 'done'];
 const VIEWS = [
   { id: 'plantings', key: 'h.tabPlantings', Icon: Sprout },
   { id: 'beds', key: 'beds.tab', Icon: LayoutGrid },
-  { id: 'stock', key: 'stock.tab', Icon: Package },
+  { id: 'forecast', key: 'fc.tab', Icon: TrendingUp },
+  { id: 'recipes', key: 'rec.tab', Icon: BookHeart },
   { id: 'orders', key: 'orders.tab', Icon: ClipboardList },
+  { id: 'stock', key: 'stock.tab', Icon: Package },
   { id: 'harvest', key: 'h.tabHarvest', Icon: Scissors },
 ];
 
-export default function Plan({ settings, plan, setPlan, addPlanting, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, initialView }) {
+export default function Plan({ settings, plan, setPlan, addPlanting, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, recipes, setRecipes, initialView }) {
+  const [careOpen, setCareOpen] = useState(null);
   const t = useT();
   const [view, setView] = useState(VIEWS.some((v) => v.id === initialView) ? initialView : 'plantings');
   const [qty, setQty] = useState('');
@@ -58,7 +64,9 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
       {view === 'harvest' && <Harvest plan={plan} harvests={harvests} setHarvests={setHarvests} settings={settings} />}
       {view === 'beds' && <Beds beds={beds} setBeds={setBeds} plan={plan} setPlan={setPlan} settings={settings} addPlanting={addPlanting} />}
       {view === 'stock' && <Stock stock={stock} setStock={setStock} plan={plan} />}
-      {view === 'orders' && <Orders orders={orders} setOrders={setOrders} plan={plan} settings={settings} />}
+      {view === 'orders' && <Orders orders={orders} setOrders={setOrders} plan={plan} settings={settings} recipes={recipes} />}
+      {view === 'forecast' && <Forecast plan={plan} settings={settings} orders={orders} recipes={recipes} />}
+      {view === 'recipes' && <Recipes recipes={recipes} setRecipes={setRecipes} plan={plan} harvests={harvests} settings={settings} />}
       {view === 'plantings' && (<>
 
       <div className="card">
@@ -106,6 +114,8 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
                     {p.bed && <>{p.bed} · </>}{p.qty > 0 && <>{t('plan.qtyN', { n: p.qty })} · </>}{t('plan.planted', { date: fmtDate(p.plantDate) })} · {t('plan.firstCut', { date: fmtDate(addDays(p.plantDate, f.daysToBloom)) })}
                   </div>
                 </div>
+                <input className="qty-input" type="number" min="0" inputMode="numeric" value={p.qty || ''} placeholder={t('plan.qty')}
+                  aria-label={t('plan.qty')} title={t('plan.qtyPh')} onChange={(e) => update(p.id, { qty: Math.max(0, Math.round(Number(e.target.value) || 0)) })} />
                 <select value={p.status} aria-label="Status" onChange={(e) => update(p.id, { status: e.target.value })}>
                   {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
                 </select>
@@ -120,12 +130,14 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
                   {fo.candidates.length ? fo.candidates.map((c) => c.name).join(', ') : t('plan.restOrManure')}
                 </div>
               )}
-              <div className="row gap">
+              {careOpen === p.id && <CareDetails id={p.flowerId} />}
+              <div className="row gap wrap">
                 {fo?.candidates[0] && (
                   <button className="btn ghost sm" onClick={() => addPlanting(fo.candidates[0].id, toISODate(fo.bedFree), p.bed)}>
                     <ArrowRight size={16} /> {t('plan.planNext', { name: fo.candidates[0].name })}
                   </button>
                 )}
+                <button className="btn ghost sm" aria-expanded={careOpen === p.id} onClick={() => setCareOpen(careOpen === p.id ? null : p.id)}><Info size={16} /> {t('care.howToCut')}</button>
                 <button className="btn ghost sm danger-text" onClick={() => remove(p.id)}><Trash2 size={16} /> {t('common.delete')}</button>
               </div>
             </div>

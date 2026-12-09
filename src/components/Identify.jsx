@@ -77,7 +77,7 @@ export default function Identify({ settings, addNote, addPlanting, goTo }) {
           <p>{t('id.needKey')}</p>
           <div className="row gap">
             <button className="btn ghost sm" onClick={() => goTo('settings')}><KeyRound size={16} /> {t('id.openSettings')}</button>
-            <button className="btn ghost sm" onClick={() => goTo('threats')}><BookOpen size={16} /> {t('id.openGuide')}</button>
+            <button className="btn ghost sm" onClick={() => goTo('threats', 'threats')}><BookOpen size={16} /> {t('id.openGuide')}</button>
           </div>
         </div>
       )}
@@ -156,7 +156,7 @@ export default function Identify({ settings, addNote, addPlanting, goTo }) {
         </div>
       ))}
       {results && mode === 'disease' && results.length > 0 && (
-        <button className="btn ghost" onClick={() => goTo('threats')}><BookOpen size={18} /> {t('id.compareGuide')}</button>
+        <button className="btn ghost" onClick={() => goTo('threats', 'threats')}><BookOpen size={18} /> {t('id.compareGuide')}</button>
       )}
     </div>
   );

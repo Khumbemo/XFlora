@@ -4,14 +4,16 @@ import { bloomOn } from '../lib/farm.js';
 import { addDays, fmtDate, toISODate } from '../lib/recommend.js';
 import { fmtMoney } from '../lib/harvest.js';
 import { uid } from '../lib/store.js';
+import { orderNeeds, recipeCost } from '../lib/forecast.js';
+import { byId } from '../data/flowers.js';
 import { useT } from '../i18n/index.jsx';
 
 export const ORDER_KINDS = ['wedding', 'event', 'bouquet', 'subscription', 'market', 'wholesale', 'other'];
 
-const blank = () => ({ customer: '', due: toISODate(addDays(new Date(), 14)), kind: 'bouquet', stems: '', price: '', contact: '', notes: '' });
+const blank = () => ({ customer: '', due: toISODate(addDays(new Date(), 14)), kind: 'bouquet', stems: '', price: '', contact: '', notes: '', recipeId: '', qty: '1' });
 
 // Customer orders, each showing what will be in bloom on its due date.
-export default function Orders({ orders, setOrders, plan, settings }) {
+export default function Orders({ orders, setOrders, plan, settings, recipes = [] }) {
   const t = useT();
   const cur = settings.currency || 'USD';
   const [form, setForm] = useState(blank);
@@ -29,9 +31,14 @@ export default function Orders({ orders, setOrders, plan, settings }) {
     e.preventDefault();
     if (!form.customer.trim()) { setErr(t('orders.needCustomer')); return; }
     setErr('');
+    const recipe = recipes.find((r) => r.id === form.recipeId);
+    const qty = Math.max(1, Math.round(Number(form.qty) || 1));
+    const suggested = recipe ? Math.round(recipeCost(recipe).price * qty * 100) / 100 : 0;
+    const stemsFromRecipe = recipe ? recipe.items.reduce((s, it) => s + it.stems, 0) * qty : 0;
     setOrders((o) => [...o, {
       id: uid(), customer: form.customer.trim(), due: form.due, kind: form.kind,
-      stems: Math.max(0, Math.round(Number(form.stems) || 0)), price: Math.max(0, Number(form.price) || 0),
+      stems: Math.max(0, Math.round(Number(form.stems) || 0)) || stemsFromRecipe, price: Math.max(0, Number(form.price) || 0) || suggested,
+      recipeId: recipe ? recipe.id : '', qty: recipe ? qty : 0,
       contact: form.contact.trim(), notes: form.notes.trim(), status: 'open',
     }]);
     setForm(blank());
@@ -53,6 +60,15 @@ export default function Orders({ orders, setOrders, plan, settings }) {
           <label>{t('orders.stems')}<input type="number" min="0" inputMode="numeric" {...field('stems')} /></label>
           <label>{t('orders.price', { cur })}<input type="number" min="0" step="0.01" inputMode="decimal" {...field('price')} /></label>
           <label>{t('gallery.contact')}<input maxLength={80} {...field('contact')} /></label>
+          {recipes.length > 0 && (<>
+            <label>{t('rec.recipe')}
+              <select {...field('recipeId')}>
+                <option value="">{t('rec.none')}</option>
+                {recipes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+              </select>
+            </label>
+            {form.recipeId && <label>{t('rec.howMany')}<input type="number" min="1" inputMode="numeric" {...field('qty')} /></label>}
+          </>)}
         </div>
         <textarea rows="2" maxLength={500} placeholder={t('orders.notesPh')} {...field('notes')} />
         {err && <p className="small error-text">{err}</p>}
@@ -84,6 +100,12 @@ export default function Orders({ orders, setOrders, plan, settings }) {
                 </div>
               </div>
               {o.notes && <p className="pre small">{o.notes}</p>}
+              {o.recipeId && recipes.some((r) => r.id === o.recipeId) && (
+                <div className="small">
+                  <b>{t('rec.orderLine', { n: o.qty, name: recipes.find((r) => r.id === o.recipeId).name })}</b>{' '}
+                  <span className="muted">{Object.entries(orderNeeds(o, recipes)).map(([id, n]) => `${n} ${byId[id]?.name}`).join(', ')}</span>
+                </div>
+              )}
               {o.status !== 'done' && (
                 <div className="small">
                   <b>{t('orders.inBloom')}</b>

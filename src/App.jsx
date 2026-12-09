@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarDays, Sprout, ScanLine, Images, NotebookPen, ShieldAlert, Settings as SettingsIcon, CircleHelp } from 'lucide-react';
+import { CalendarDays, Sprout, ScanLine, Images, NotebookPen, BookOpen, Settings as SettingsIcon, CircleHelp } from 'lucide-react';
 import { useStored, uid } from './lib/store.js';
 import { toISODate } from './lib/recommend.js';
 import { resolveTheme } from './data/themes.js';
@@ -9,7 +9,7 @@ import Identify from './components/Identify.jsx';
 import Plan from './components/Plan.jsx';
 import Gallery from './components/Gallery.jsx';
 import Notes from './components/Notes.jsx';
-import Threats from './components/Threats.jsx';
+import Guide from './components/Guide.jsx';
 import Settings from './components/Settings.jsx';
 import Help from './components/Help.jsx';
 import Logo from './components/Logo.jsx';
@@ -25,7 +25,7 @@ const TABS = [
   { id: 'identify', key: 'nav.identify', Icon: ScanLine },
   { id: 'gallery', key: 'nav.gallery', Icon: Images },
   { id: 'notes', key: 'nav.notes', Icon: NotebookPen },
-  { id: 'threats', key: 'nav.weeds', Icon: ShieldAlert },
+  { id: 'threats', key: 'nav.guide', Icon: BookOpen },
 ];
 
 const DEFAULT_SETTINGS = { hemisphere: 'north', apiKey: '', farmName: '', lang: 'en', theme: 'auto', currency: 'USD', notify: false };
@@ -90,6 +90,7 @@ function Shell({ settings, setSettings }) {
   const [beds, setBeds] = useStored('beds', []);
   const [stock, setStock] = useStored('stock', []);
   const [orders, setOrders] = useStored('orders', []);
+  const [recipes, setRecipes] = useStored('recipes', []);
   const theme = resolveTheme(settings.theme, settings.hemisphere, settings.customWallpaper);
 
   const addPlanting = (flowerId, plantDate = toISODate(new Date()), bed = '', qty = 0) =>
@@ -107,7 +108,7 @@ function Shell({ settings, setSettings }) {
   }, [plan, settings.notify, t]);
 
   const go = (id, view = null) => { setTab(id); setSub(view); window.scrollTo(0, 0); };
-  const shared = { settings, setSettings, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, plan, setPlan, notes, setNotes, addPlanting, addNote, goTo: go, theme };
+  const shared = { settings, setSettings, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, recipes, setRecipes, plan, setPlan, notes, setNotes, addPlanting, addNote, goTo: go, theme };
 
   return (
     <div className="app" style={{ ...theme.vars, '--wallpaper': `url(${theme.wallpaper})` }}>
@@ -133,11 +134,11 @@ function Shell({ settings, setSettings }) {
         {tab === 'plan' && <Plan key={sub || 'plan'} initialView={sub} {...shared} />}
         {tab === 'gallery' && <Gallery {...shared} />}
         {tab === 'notes' && <Notes {...shared} />}
-        {tab === 'threats' && <Threats {...shared} />}
+        {tab === 'threats' && <Guide key={sub || 'guide'} initialView={sub} {...shared} />}
         {tab === 'help' && <Help goTo={go} />}
         {tab === 'settings' && (
           <Settings settings={settings} setSettings={setSettings} plan={plan} notes={notes} harvests={harvests} setHarvests={setHarvests}
-            beds={beds} setBeds={setBeds} stock={stock} setStock={setStock} orders={orders} setOrders={setOrders}
+            beds={beds} setBeds={setBeds} stock={stock} setStock={setStock} orders={orders} setOrders={setOrders} recipes={recipes} setRecipes={setRecipes}
             setPlan={setPlan} setNotes={setNotes} theme={theme} goTo={go} />
         )}
       </main>

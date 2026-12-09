@@ -655,3 +655,30 @@ ul.plain { margin: 6px 0 0; padding-left: 20px; }
 .card.warn { background: rgba(251, 244, 220, .9); }
 .card.ok { background: rgba(238, 245, 221, .9); }
 .card .muted, .post .muted { color: color-mix(in srgb, var(--lime-dark, #b4465f) 55%, var(--ink, #2a2226)); }
+
+/* ---------- Stem forecast ---------- */
+.fc-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; align-items: end; height: 180px; padding-top: 6px; }
+.fc-bar { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 3px; border: 0; background: none; padding: 0; cursor: pointer; font: inherit; }
+.fc-fill { position: relative; width: 100%; max-width: 30px; background: var(--lime-soft); border: 1px solid var(--lime-dark); border-radius: 6px 6px 2px 2px; display: flex; align-items: flex-end; overflow: hidden; }
+.fc-bar.on .fc-fill { background: var(--lime); }
+.fc-need { display: block; width: 100%; background: repeating-linear-gradient(45deg, rgba(0,0,0,.28) 0 4px, rgba(0,0,0,.12) 4px 8px); }
+.fc-bar.short .fc-fill { border-color: #b42318; }
+.fc-n { font-size: .66rem; font-weight: 700; color: var(--ink); }
+.fc-label { font-size: .62rem; color: var(--muted); }
+.sw.need { background: repeating-linear-gradient(45deg, rgba(0,0,0,.4) 0 3px, rgba(0,0,0,.15) 3px 6px); }
+
+/* ---------- Flower care ---------- */
+.threat-head { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.threat-head .muted svg { vertical-align: -2px; }
+.care { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .55); }
+.care p { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: .86rem; line-height: 1.45; }
+.care svg { flex: none; margin-top: 2px; color: var(--lime-dark); }
+.rem-care { display: block; font-size: .75rem; color: var(--muted); margin-top: 2px; }
+
+/* ---------- Recipes ---------- */
+.rec-items { display: flex; flex-direction: column; gap: 8px; }
+.rec-item { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 80px 90px auto; gap: 6px; align-items: end; }
+.rec-item label.mini { display: flex; flex-direction: column; font-size: .7rem; color: var(--muted); gap: 2px; }
+@media (max-width: 520px) { .rec-item { grid-template-columns: 1fr 1fr; } }
+.chip.role-focal { background: color-mix(in srgb, var(--lime) 30%, #fff); }
+.chip.role-foliage { background: #e3efdc; }

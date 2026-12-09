@@ -10,7 +10,7 @@ const KINDS = [
   { id: 'pest', key: 'kind.pests' },
 ];
 
-export default function Threats({ goTo }) {
+export default function Threats({ goTo, switcher }) {
   const t = useT();
   const [kind, setKind] = useState('all');
   const [q, setQ] = useState('');
@@ -27,6 +27,7 @@ export default function Threats({ goTo }) {
         <h1>{t('threats.title')}</h1>
         <p>{t('threats.sub')}</p>
       </div>
+      {switcher}
       <div className="seg">
         {KINDS.map((k) => (
           <button key={k.id} className={kind === k.id ? 'on' : ''} onClick={() => setKind(k.id)}>{t(k.key)}</button>

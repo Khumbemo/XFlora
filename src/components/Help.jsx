@@ -74,7 +74,7 @@ export default function Help({ goTo }) {
                     <ol className="help-steps">{steps.map((s) => <li key={s}>{s}</li>)}</ol>
                   )}
                   {go && (
-                    <button className="btn ghost sm" onClick={() => goTo(go)}>
+                    <button className="btn ghost sm" onClick={() => goTo(go, go === 'threats' ? 'threats' : null)}>
                       {t('help.open', { name: t(go === 'today' ? 'nav.calendar' : go === 'threats' ? 'nav.weeds' : go === 'settings' ? 'common.settings' : `nav.${go}`) })} <ArrowRight size={15} />
                     </button>
                   )}

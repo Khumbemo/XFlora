@@ -3,6 +3,7 @@ import { BellRing, Sprout, Scissors, CalendarPlus, Check } from 'lucide-react';
 import { reminders, downloadICS, notifySupported, askNotifyPermission } from '../lib/reminders.js';
 import { fmtDate } from '../lib/recommend.js';
 import { useT } from '../i18n/index.jsx';
+import { CARE } from '../data/care.js';
 
 // "Reminders" card on the Calendar screen: what to sow or start cutting soon.
 export default function Reminders({ plan, setPlan, settings, setSettings }) {
@@ -36,6 +37,7 @@ export default function Reminders({ plan, setPlan, settings, setSettings }) {
               <b>{t(r.kind === 'sow' ? 'rem.sow' : 'rem.cut', { name: r.flower.name })}</b>
               {r.planting.bed && <span className="muted"> · {r.planting.bed}</span>}
               <span className="rem-when">{when(r)}</span>
+              {r.kind === 'cut' && CARE[r.flower.id] && <span className="rem-care">{t('care.stage')}: {CARE[r.flower.id].stage}</span>}
             </span>
             {r.days <= 2 && (
               <button className="btn ghost sm" onClick={() => advance(r)}>

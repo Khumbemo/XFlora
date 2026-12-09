@@ -22,7 +22,7 @@ function Group({ title, children }) {
   );
 }
 
-export default function Settings({ settings, setSettings, plan, notes, harvests, setPlan, setNotes, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, theme, goTo }) {
+export default function Settings({ settings, setSettings, plan, notes, harvests, setPlan, setNotes, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, recipes, setRecipes, theme, goTo }) {
   const t = useT();
   const auth = useAuth();
   const [key, setKey] = useState(settings.apiKey);
@@ -64,7 +64,7 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
   }
 
   function exportData() {
-    const blob = new Blob([JSON.stringify({ settings: { ...settings, apiKey: '', customWallpaper: undefined }, plan, notes, harvests, beds, stock, orders }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ settings: { ...settings, apiKey: '', customWallpaper: undefined }, plan, notes, harvests, beds, stock, orders, recipes }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `xflora-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -80,12 +80,13 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
       const data = JSON.parse(await f.text());
       const ok = (x) => x && typeof x === 'object' && typeof x.id === 'string';
       const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
-      if (![data.plan, data.notes, data.harvests, data.beds, data.stock, data.orders].some(Array.isArray)) throw new Error('not a backup');
+      if (![data.plan, data.notes, data.harvests, data.beds, data.stock, data.orders, data.recipes].some(Array.isArray)) throw new Error('not a backup');
       if (Array.isArray(data.plan)) setPlan(data.plan.filter((p) => ok(p) && byId[p.flowerId] && isDay(p.plantDate)));
       if (Array.isArray(data.notes)) setNotes(data.notes.filter((n) => ok(n) && typeof n.title === 'string'));
       if (Array.isArray(data.harvests)) setHarvests(data.harvests.filter((h) => ok(h) && byId[h.flowerId] && isDay(h.date)));
       if (Array.isArray(data.beds)) setBeds(data.beds.filter((b) => ok(b) && typeof b.name === 'string' && b.name));
       if (Array.isArray(data.stock)) setStock(data.stock.filter((s) => ok(s) && byId[s.flowerId] && Number.isFinite(Number(s.qty))));
+      if (Array.isArray(data.recipes)) setRecipes(data.recipes.filter((r) => ok(r) && typeof r.name === 'string' && Array.isArray(r.items)).map((r) => ({ ...r, items: r.items.filter((it) => it && byId[it.flowerId] && Number(it.stems) > 0) })));
       if (Array.isArray(data.orders)) setOrders(data.orders.filter((o) => ok(o) && typeof o.customer === 'string' && isDay(o.due)));
       say('data', t('settings.restored'));
     } catch {
