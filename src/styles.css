@@ -642,4 +642,15 @@ ul.plain { margin: 6px 0 0; padding-left: 20px; }
 }
 .topbar .icon-btn { background: color-mix(in srgb, var(--lime) 22%, transparent); border-color: color-mix(in srgb, var(--lime) 65%, transparent); }
 .tabbar button.active { color: #fff; }
-.tabbar button.active .tab-icon { background: color-mix(in srgb, rgba(255, 255, 255, .28); box-shadow: 0 0 0 1px rgba(255, 255, 255, .6); }
+.tabbar button.active .tab-icon { background: rgba(255, 255, 255, .28); box-shadow: 0 0 0 1px rgba(255, 255, 255, .6); }
+
+/* ---------- See-through light pink cards ---------- */
+.card, .post, .auth-card {
+  background: rgba(253, 228, 234, .8);
+  border-color: rgba(255, 255, 255, .5);
+  box-shadow: 0 8px 28px rgba(75, 21, 40, .18);
+}
+.card.error, .card.danger { background: rgba(252, 214, 214, .9); border-color: rgba(226, 75, 74, .45); }
+.card.warn { background: rgba(251, 244, 220, .9); }
+.card.ok { background: rgba(238, 245, 221, .9); }
+.card .muted, .post .muted { color: #7a5562; }
