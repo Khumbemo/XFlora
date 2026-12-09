@@ -644,13 +644,14 @@ ul.plain { margin: 6px 0 0; padding-left: 20px; }
 .tabbar button.active { color: #fff; }
 .tabbar button.active .tab-icon { background: rgba(255, 255, 255, .28); box-shadow: 0 0 0 1px rgba(255, 255, 255, .6); }
 
-/* ---------- See-through light pink cards ---------- */
+/* ---------- See-through cards in the season pastel (pink in spring, green in forest…) ---------- */
 .card, .post, .auth-card {
-  background: rgba(253, 228, 234, .8);
+  background: color-mix(in srgb, var(--logo-tile, #fde4ea) 80%, transparent);
   border-color: rgba(255, 255, 255, .5);
-  box-shadow: 0 8px 28px rgba(75, 21, 40, .18);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--lime-dark, #b4465f) 22%, transparent);
+  transition: background-color .5s ease;
 }
 .card.error, .card.danger { background: rgba(252, 214, 214, .9); border-color: rgba(226, 75, 74, .45); }
 .card.warn { background: rgba(251, 244, 220, .9); }
 .card.ok { background: rgba(238, 245, 221, .9); }
-.card .muted, .post .muted { color: #7a5562; }
+.card .muted, .post .muted { color: color-mix(in srgb, var(--lime-dark, #b4465f) 55%, var(--ink, #2a2226)); }
