@@ -33,6 +33,33 @@ function PasswordInput({ value, onChange, autoComplete, placeholder }) {
   );
 }
 
+// Shown after opening a password-reset email link: choose a new password.
+export function NewPasswordScreen() {
+  const t = useT();
+  const auth = useAuth();
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true); setError('');
+    try { await auth.updatePassword(password); } catch (err) { setError(errorText(t, err)); } finally { setBusy(false); }
+  }
+  return (
+    <div className="auth">
+      <div className="auth-card">
+        <div className="auth-brand"><Logo size={64} /><h1>XFlora</h1><p>{t('auth.newPasswordTitle')}</p></div>
+        <form className="auth-form" onSubmit={submit}>
+          <PasswordInput value={password} onChange={setPassword} placeholder={t('auth.password')} autoComplete="new-password" />
+          <p className="muted small">{t('auth.passwordHint')}</p>
+          {error && <div className="card error small">{error}</div>}
+          <button className="btn big wide" disabled={busy}>{busy ? <Loader2 size={18} className="spin" /> : <Lock size={18} />} {t('auth.savePassword')}</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 // Sign up / log in / guest. mode "admin" shows the separate admin log-in.
 export default function AuthScreen({ lang, setLang, admin = false, onAdminMode, onExitAdmin }) {
   const t = useT();

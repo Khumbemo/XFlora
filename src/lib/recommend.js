@@ -10,7 +10,7 @@ export function catalogMonth(month, hemisphere) {
 const DEMAND = { 'very high': 4, high: 3, medium: 2, low: 1 };
 
 export function addDays(date, days) {
-  const d = new Date(date);
+  const d = parseDate(date);
   d.setDate(d.getDate() + days);
   return d;
 }
@@ -18,8 +18,18 @@ export function addDays(date, days) {
 let LOCALE;
 export function setDateLocale(locale) { LOCALE = locale; }
 
+// A plain "YYYY-MM-DD" string means a local calendar day. new Date("2026-12-09") would read it
+// as UTC midnight, which shows the previous day for anyone west of UTC.
+export function parseDate(d) {
+  if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+    const [y, m, day] = d.split('-').map(Number);
+    return new Date(y, m - 1, day);
+  }
+  return new Date(d);
+}
+
 export function fmtDate(d) {
-  return new Date(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
+  return parseDate(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 export function monthName(i) {
@@ -27,7 +37,7 @@ export function monthName(i) {
 }
 
 export function toISODate(d) {
-  const x = new Date(d);
+  const x = parseDate(d);
   const m = String(x.getMonth() + 1).padStart(2, '0');
   const day = String(x.getDate()).padStart(2, '0');
   return `${x.getFullYear()}-${m}-${day}`;
@@ -88,7 +98,7 @@ export function followOnSuggestions(plan, hemisphere) {
     .filter((p) => p.status !== 'done' && byId[p.flowerId])
     .map((p) => {
       const f = byId[p.flowerId];
-      const start = new Date(p.plantDate);
+      const start = parseDate(p.plantDate);
       const firstCut = addDays(start, f.daysToBloom);
       // Harvest window: bulbs and corms are cut in about a month; other crops
       // keep producing for their bloom season, capped at 3 months.

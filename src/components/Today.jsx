@@ -54,7 +54,9 @@ export default function Today({ settings, setSettings, plan, setPlan, addPlantin
   const rec = useMemo(() => recommend(date, settings.hemisphere, plan), [date, settings.hemisphere, plan]);
   const year = useMemo(() => yearCalendar(settings.hemisphere), [settings.hemisphere]);
   const reasonText = (reasons) => reasons.map(([k, v]) => t(k, v)).join(' · ');
-  const add = (id) => { addPlanting(id, toISODate(date)); setAdded((a) => ({ ...a, [id]: true })); };
+  const dayKey = toISODate(date);
+  const isAdded = (id) => Boolean(added[`${dayKey}:${id}`]);
+  const add = (id) => { addPlanting(id, dayKey); setAdded((a) => ({ ...a, [`${dayKey}:${id}`]: true })); };
 
   const top = rec.sowNow[0];
 
@@ -70,8 +72,8 @@ export default function Today({ settings, setSettings, plan, setPlan, addPlantin
             <p className="reasons">{reasonText(top.reasons)}</p>
             <p className="tip"><Lightbulb size={16} /> {top.flower.tip}</p>
             <div className="actions">
-              <button className="btn big" disabled={added[top.flower.id]} onClick={() => add(top.flower.id)}>
-                {added[top.flower.id] ? <><Check size={18} /> {t('today.addedToPlan')}</> : <><Plus size={18} /> {t('today.addToPlan')}</>}
+              <button className="btn big" disabled={isAdded(top.flower.id)} onClick={() => add(top.flower.id)}>
+                {isAdded(top.flower.id) ? <><Check size={18} /> {t('today.addedToPlan')}</> : <><Plus size={18} /> {t('today.addToPlan')}</>}
               </button>
               <button className="btn big outline-light" onClick={() => goTo('identify')}>
                 <ScanLine size={18} /> {t('today.identify')}
@@ -102,8 +104,8 @@ export default function Today({ settings, setSettings, plan, setPlan, addPlantin
                   <div className="muted small">{t('today.cutFrom', { date: fmtDate(harvest) })} · {f.sun} · {t('today.vase', { n: f.vaseLife })}</div>
                   <div className="small">{reasonText(reasons)}</div>
                 </div>
-                <button className="btn ghost sm" disabled={added[f.id]} onClick={() => add(f.id)}>
-                  {added[f.id] ? <Check size={16} /> : <><Plus size={16} /> {t('common.plan')}</>}
+                <button className="btn ghost sm" disabled={isAdded(f.id)} onClick={() => add(f.id)}>
+                  {isAdded(f.id) ? <Check size={16} /> : <><Plus size={16} /> {t('common.plan')}</>}
                 </button>
               </div>
             ))}

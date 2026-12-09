@@ -15,11 +15,14 @@ export default function Notes({ notes, setNotes, addNote }) {
   const [photo, setPhoto] = useState(null);
   const [filter, setFilter] = useState('all');
   const [q, setQ] = useState('');
+  const [photoErr, setPhotoErr] = useState('');
 
   async function onFile(e) {
     const f = e.target.files?.[0];
     e.target.value = '';
-    if (f) setPhoto((await shrinkImage(f, 360, 0.7)).dataUrl);
+    if (!f) return;
+    setPhotoErr('');
+    try { setPhoto((await shrinkImage(f, 360, 0.7)).dataUrl); } catch { setPhotoErr(t('photo.bad')); }
   }
 
   function submit(e) {
@@ -56,6 +59,7 @@ export default function Notes({ notes, setNotes, addNote }) {
           <button className="btn"><Save size={18} /> {t('common.save')}</button>
         </div>
         {photo && <img className="thumb" src={photo} alt="" />}
+        {photoErr && <p className="small error-text">{photoErr}</p>}
       </form>
 
       <div className="row gap">

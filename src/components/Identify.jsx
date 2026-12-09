@@ -29,9 +29,13 @@ export default function Identify({ settings, addNote, addPlanting, goTo }) {
     e.target.value = '';
     if (!file) return;
     setError(''); setResults(null); setSaved('');
-    const big = await shrinkImage(file, 1280);
-    const thumb = await shrinkImage(file, 360, 0.7);
-    setPhoto({ blob: big.blob, preview: big.dataUrl, thumb: thumb.dataUrl });
+    try {
+      const big = await shrinkImage(file, 1280);
+      const thumb = await shrinkImage(file, 360, 0.7);
+      setPhoto({ blob: big.blob, preview: big.dataUrl, thumb: thumb.dataUrl });
+    } catch {
+      setError(t('photo.bad'));
+    }
   }
 
   async function run() {

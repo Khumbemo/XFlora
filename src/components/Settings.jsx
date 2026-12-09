@@ -7,6 +7,7 @@ import { useAuth } from '../lib/auth.jsx';
 import { makeCustomTheme } from '../lib/customTheme.js';
 import { notifySupported, askNotifyPermission, downloadICS } from '../lib/reminders.js';
 import { CURRENCIES } from '../lib/harvest.js';
+import { byId } from '../data/flowers.js';
 import { THEMES, THEME_IDS, CREDITS, currentSeason } from '../data/themes.js';
 import { LANGS, useT } from '../i18n/index.jsx';
 
@@ -76,9 +77,12 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
     if (!f) return;
     try {
       const data = JSON.parse(await f.text());
-      if (Array.isArray(data.plan)) setPlan(data.plan);
-      if (Array.isArray(data.notes)) setNotes(data.notes);
-      if (Array.isArray(data.harvests)) setHarvests(data.harvests);
+      const ok = (x) => x && typeof x === 'object' && typeof x.id === 'string';
+      const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
+      if (!Array.isArray(data.plan) && !Array.isArray(data.notes) && !Array.isArray(data.harvests)) throw new Error('not a backup');
+      if (Array.isArray(data.plan)) setPlan(data.plan.filter((p) => ok(p) && byId[p.flowerId] && isDay(p.plantDate)));
+      if (Array.isArray(data.notes)) setNotes(data.notes.filter((n) => ok(n) && typeof n.title === 'string'));
+      if (Array.isArray(data.harvests)) setHarvests(data.harvests.filter((h) => ok(h) && byId[h.flowerId] && isDay(h.date)));
       say('data', t('settings.restored'));
     } catch {
       say('data', t('settings.badFile'));

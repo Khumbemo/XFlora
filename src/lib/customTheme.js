@@ -13,7 +13,7 @@ async function dominantHue(file) {
   const c = document.createElement('canvas');
   c.width = c.height = 48;
   const ctx = c.getContext('2d');
-  ctx.drawImage(bmp, 0, 0);
+  ctx.drawImage(bmp, 0, 0, 48, 48);
   const px = ctx.getImageData(0, 0, 48, 48).data;
   const bins = Array.from({ length: 24 }, () => ({ w: 0, x: 0, y: 0 }));
   for (let i = 0; i < px.length; i += 4) {

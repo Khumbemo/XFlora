@@ -17,11 +17,16 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null);
   const [guest, setGuest] = useState(() => localStorage.getItem(GUEST_KEY) === '1');
   const [ready, setReady] = useState(!isOnline);
+  // True after the user opens a password-reset link: they must choose a new password.
+  const [recovering, setRecovering] = useState(false);
 
   useEffect(() => {
     if (!supabase) return undefined;
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true);
+      setSession(s);
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -69,6 +74,13 @@ export function AuthProvider({ children }) {
     if (error) throw error;
   }, []);
 
+  const updatePassword = useCallback(async (password) => {
+    if (!supabase) throw new Error('offline');
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    setRecovering(false);
+  }, []);
+
   const continueAsGuest = useCallback(() => {
     localStorage.setItem(GUEST_KEY, '1');
     setGuest(true);
@@ -86,7 +98,7 @@ export function AuthProvider({ children }) {
     isAdmin: profile?.role === 'admin',
     signedIn: Boolean(user) || guest,
     displayName: profile?.display_name || user?.user_metadata?.display_name || user?.email || '',
-    signUp, signIn, signInAdmin, resetPassword, continueAsGuest, signOut,
+    recovering, signUp, signIn, signInAdmin, resetPassword, updatePassword, continueAsGuest, signOut,
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

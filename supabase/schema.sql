@@ -1,5 +1,6 @@
 -- XFlora database: accounts, admin role and the online gallery.
--- Run this once in the Supabase SQL editor (Dashboard → SQL Editor → New query).
+-- Run it in the Supabase SQL editor (Dashboard → SQL Editor → New query).
+-- It is safe to run again after an update: it only adds what is missing.
 
 ------------------------------------------------------------
 -- Profiles (one per account). Role is 'florist' or 'admin'.
@@ -18,8 +19,10 @@ returns boolean language sql stable security definer set search_path = public as
   select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
 $$;
 
+drop policy if exists "read own profile or admin reads all" on public.profiles;
 create policy "read own profile or admin reads all" on public.profiles
   for select using (id = auth.uid() or public.is_admin());
+drop policy if exists "update own profile" on public.profiles;
 create policy "update own profile" on public.profiles
   for update using (id = auth.uid()) with check (id = auth.uid());
 
@@ -68,11 +71,19 @@ create table if not exists public.posts (
   image_url   text not null,
   likes       integer not null default 0
 );
+-- Photos must come from this project's own "flowers" storage bucket.
+alter table public.posts drop constraint if exists posts_image_from_bucket;
+alter table public.posts add constraint posts_image_from_bucket
+  check (image_url like 'https://%/storage/v1/object/public/flowers/%') not valid;
+
 alter table public.posts enable row level security;
 
+drop policy if exists "posts are public" on public.posts;
 create policy "posts are public" on public.posts for select using (true);
+drop policy if exists "signed-in florists can post" on public.posts;
 create policy "signed-in florists can post" on public.posts
   for insert to authenticated with check (user_id = auth.uid() and likes = 0);
+drop policy if exists "authors and admins can delete" on public.posts;
 create policy "authors and admins can delete" on public.posts
   for delete to authenticated using (user_id = auth.uid() or public.is_admin());
 
@@ -85,7 +96,11 @@ revoke execute on function public.like_post(uuid) from public, anon;
 grant execute on function public.like_post(uuid) to authenticated;
 
 -- Live feed updates.
-alter publication supabase_realtime add table public.posts;
+do $ begin
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'posts') then
+    alter publication supabase_realtime add table public.posts;
+  end if;
+end $;
 
 ------------------------------------------------------------
 -- Reports: signed-in florists flag posts; only admins can read or clear them
@@ -101,10 +116,13 @@ create table if not exists public.reports (
 );
 alter table public.reports enable row level security;
 
+drop policy if exists "signed-in florists can report" on public.reports;
 create policy "signed-in florists can report" on public.reports
   for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "admins read reports" on public.reports;
 create policy "admins read reports" on public.reports
   for select to authenticated using (public.is_admin());
+drop policy if exists "admins clear reports" on public.reports;
 create policy "admins clear reports" on public.reports
   for delete to authenticated using (public.is_admin());
 
@@ -115,8 +133,10 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('flowers', 'flowers', true, 2097152, array['image/jpeg'])
 on conflict (id) do nothing;
 
+drop policy if exists "signed-in florists upload photos" on storage.objects;
 create policy "signed-in florists upload photos" on storage.objects
   for insert to authenticated with check (bucket_id = 'flowers');
+drop policy if exists "owners and admins delete photos" on storage.objects;
 create policy "owners and admins delete photos" on storage.objects
   for delete to authenticated using (bucket_id = 'flowers' and (owner = auth.uid() or public.is_admin()));
 

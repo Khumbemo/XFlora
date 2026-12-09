@@ -14,7 +14,7 @@ import Settings from './components/Settings.jsx';
 import Help from './components/Help.jsx';
 import Logo from './components/Logo.jsx';
 import Splash from './components/Splash.jsx';
-import AuthScreen from './components/AuthScreen.jsx';
+import AuthScreen, { NewPasswordScreen } from './components/AuthScreen.jsx';
 import AdminPanel from './components/AdminPanel.jsx';
 import { AuthProvider, useAuth } from './lib/auth.jsx';
 import { notifyDue } from './lib/reminders.js';
@@ -61,9 +61,10 @@ function Gate({ settings, setSettings }) {
 
   let screen;
   if (!auth.ready) screen = null;
+  else if (auth.recovering) screen = <div className="app" style={themeStyle}><NewPasswordScreen /></div>;
   else if (adminMode) {
     screen = auth.isAdmin
-      ? <AdminPanel onExit={exitAdmin} />
+      ? <AdminPanel onExit={exitAdmin} onBack={exitAdmin} />
       : <div className="app" style={themeStyle}><AuthScreen admin lang={settings.lang} setLang={setLang} onExitAdmin={exitAdmin} /></div>;
   } else if (!auth.signedIn) {
     screen = <div className="app" style={themeStyle}><AuthScreen lang={settings.lang} setLang={setLang} onAdminMode={enterAdmin} /></div>;

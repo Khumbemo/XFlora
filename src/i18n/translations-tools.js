@@ -2,6 +2,7 @@
 // Overrides a few older Help and Settings strings. Machine-quality: have native speakers review before launch.
 export const TOOLS_STRINGS = {
   hi: {
+    'photo.bad': 'यह फ़ोटो खुल नहीं सकी। JPG या PNG आज़माएँ।', 'admin.backToApp': 'ऐप पर लौटें', 'auth.newPasswordTitle': 'नया पासवर्ड चुनें', 'auth.savePassword': 'नया पासवर्ड सहेजें',
     'rem.title': 'रिमाइंडर', 'rem.sow': '{name} बोएँ', 'rem.cut': 'पहली कटाई: {name}', 'rem.overdue': 'देर हो गई – {date} को था',
     'rem.today': 'आज', 'rem.tomorrow': 'कल', 'rem.inDays': '{n} दिन में · {date}', 'rem.markSown': 'बोया गया', 'rem.startHarvest': 'कटाई शुरू',
     'rem.calendar': 'फ़ोन कैलेंडर में जोड़ें', 'rem.notifyOn': 'सूचनाएँ चालू करें',
@@ -27,6 +28,7 @@ export const TOOLS_STRINGS = {
     'help.gallery.steps': 'दुनिया भर के फूलवालों के साझा किए फूल देखें, नए पहले।\nअपनी दुकान, कीमत और संपर्क के साथ फ़ोटो साझा करने के लिए खाते से लॉग इन करें।\nपसंद की पोस्ट को लाइक करें; नियम तोड़ने वाली पोस्ट की शिकायत के लिए झंडा टैप करें।',
   },
   zh: {
+    'photo.bad': '无法打开这张照片，请换用 JPG 或 PNG。', 'admin.backToApp': '返回应用', 'auth.newPasswordTitle': '设置新密码', 'auth.savePassword': '保存新密码',
     'rem.title': '提醒', 'rem.sow': '播种{name}', 'rem.cut': '首次采切：{name}', 'rem.overdue': '已逾期——原定 {date}',
     'rem.today': '今天', 'rem.tomorrow': '明天', 'rem.inDays': '{n} 天后 · {date}', 'rem.markSown': '标记已播种', 'rem.startHarvest': '开始采切',
     'rem.calendar': '添加到手机日历', 'rem.notifyOn': '开启通知',
@@ -52,6 +54,7 @@ export const TOOLS_STRINGS = {
     'help.gallery.steps': '浏览各地花艺师分享的花，最新的在前。\n登录账户后可分享照片，并附上店名、价格和联系方式。\n给喜欢的帖子点赞；点按旗帜图标可举报违规帖子。',
   },
   ja: {
+    'photo.bad': 'この写真を開けませんでした。JPG か PNG をお試しください。', 'admin.backToApp': 'アプリに戻る', 'auth.newPasswordTitle': '新しいパスワードを設定', 'auth.savePassword': '新しいパスワードを保存',
     'rem.title': 'リマインダー', 'rem.sow': '{name}の種まき', 'rem.cut': '初収穫：{name}', 'rem.overdue': '期限切れ – 予定日 {date}',
     'rem.today': '今日', 'rem.tomorrow': '明日', 'rem.inDays': '{n} 日後 · {date}', 'rem.markSown': '種まき済み', 'rem.startHarvest': '収穫開始',
     'rem.calendar': 'スマホのカレンダーに追加', 'rem.notifyOn': '通知をオンにする',
@@ -77,6 +80,7 @@ export const TOOLS_STRINGS = {
     'help.gallery.steps': '世界中の花屋さんが投稿した花を新しい順に見られます。\nアカウントでログインすると、店名・価格・連絡先付きで写真を投稿できます。\n気に入った投稿にいいね。ルール違反の投稿は旗アイコンで報告できます。',
   },
   ko: {
+    'photo.bad': '이 사진을 열 수 없습니다. JPG나 PNG를 써 보세요.', 'admin.backToApp': '앱으로 돌아가기', 'auth.newPasswordTitle': '새 비밀번호 설정', 'auth.savePassword': '새 비밀번호 저장',
     'rem.title': '알림', 'rem.sow': '{name} 파종', 'rem.cut': '첫 수확: {name}', 'rem.overdue': '지남 – 예정일 {date}',
     'rem.today': '오늘', 'rem.tomorrow': '내일', 'rem.inDays': '{n}일 후 · {date}', 'rem.markSown': '파종 완료', 'rem.startHarvest': '수확 시작',
     'rem.calendar': '휴대폰 달력에 추가', 'rem.notifyOn': '알림 켜기',
@@ -102,6 +106,7 @@ export const TOOLS_STRINGS = {
     'help.gallery.steps': '전 세계 플로리스트가 공유한 꽃을 최신순으로 보세요.\n계정으로 로그인하면 가게, 가격, 연락처와 함께 사진을 공유할 수 있습니다.\n마음에 드는 게시물에 좋아요를 누르고, 규칙을 어긴 게시물은 깃발을 눌러 신고하세요.',
   },
   fr: {
+    'photo.bad': 'Impossible d’ouvrir cette photo. Essayez un JPG ou PNG.', 'admin.backToApp': 'Retour à l’app', 'auth.newPasswordTitle': 'Choisissez un nouveau mot de passe', 'auth.savePassword': 'Enregistrer le mot de passe',
     'rem.title': 'Rappels', 'rem.sow': 'Semer : {name}', 'rem.cut': 'Première coupe : {name}', 'rem.overdue': 'En retard – prévu le {date}',
     'rem.today': 'Aujourd’hui', 'rem.tomorrow': 'Demain', 'rem.inDays': 'Dans {n} jours · {date}', 'rem.markSown': 'Marquer semé', 'rem.startHarvest': 'Commencer la récolte',
     'rem.calendar': 'Ajouter au calendrier du téléphone', 'rem.notifyOn': 'Activer les notifications',
@@ -127,6 +132,7 @@ export const TOOLS_STRINGS = {
     'help.gallery.steps': 'Découvrez les fleurs partagées par des fleuristes du monde entier, les plus récentes en premier.\nConnectez-vous pour partager une photo avec votre boutique, prix et contact.\nAimez les publications ; touchez le drapeau pour signaler une publication abusive.',
   },
   de: {
+    'photo.bad': 'Dieses Foto ließ sich nicht öffnen. Versuchen Sie JPG oder PNG.', 'admin.backToApp': 'Zurück zur App', 'auth.newPasswordTitle': 'Neues Passwort wählen', 'auth.savePassword': 'Neues Passwort speichern',
     'rem.title': 'Erinnerungen', 'rem.sow': '{name} säen', 'rem.cut': 'Erster Schnitt: {name}', 'rem.overdue': 'Überfällig – fällig am {date}',
     'rem.today': 'Heute', 'rem.tomorrow': 'Morgen', 'rem.inDays': 'In {n} Tagen · {date}', 'rem.markSown': 'Als gesät markieren', 'rem.startHarvest': 'Ernte beginnen',
     'rem.calendar': 'Zum Handykalender hinzufügen', 'rem.notifyOn': 'Benachrichtigungen einschalten',
@@ -152,6 +158,7 @@ export const TOOLS_STRINGS = {
     'help.gallery.steps': 'Sehen Sie Blumen von Floristen weltweit, die neuesten zuerst.\nMelden Sie sich an, um ein Foto mit Laden, Preis und Kontakt zu teilen.\nLiken Sie Beiträge; mit der Fahne melden Sie Beiträge, die gegen Regeln verstoßen.',
   },
   it: {
+    'photo.bad': 'Impossibile aprire questa foto. Prova un JPG o PNG.', 'admin.backToApp': 'Torna all’app', 'auth.newPasswordTitle': 'Scegli una nuova password', 'auth.savePassword': 'Salva nuova password',
     'rem.title': 'Promemoria', 'rem.sow': 'Semina: {name}', 'rem.cut': 'Primo taglio: {name}', 'rem.overdue': 'In ritardo – previsto il {date}',
     'rem.today': 'Oggi', 'rem.tomorrow': 'Domani', 'rem.inDays': 'Tra {n} giorni · {date}', 'rem.markSown': 'Segna seminato', 'rem.startHarvest': 'Inizia la raccolta',
     'rem.calendar': 'Aggiungi al calendario del telefono', 'rem.notifyOn': 'Attiva le notifiche',
@@ -177,6 +184,7 @@ export const TOOLS_STRINGS = {
     'help.gallery.steps': 'Guarda i fiori condivisi dai fioristi di tutto il mondo, dai più recenti.\nAccedi per condividere una foto con negozio, prezzo e contatto.\nMetti mi piace ai post; tocca la bandierina per segnalare un post scorretto.',
   },
   es: {
+    'photo.bad': 'No se pudo abrir esa foto. Prueba con JPG o PNG.', 'admin.backToApp': 'Volver a la app', 'auth.newPasswordTitle': 'Elige una contraseña nueva', 'auth.savePassword': 'Guardar contraseña nueva',
     'rem.title': 'Recordatorios', 'rem.sow': 'Sembrar {name}', 'rem.cut': 'Primer corte: {name}', 'rem.overdue': 'Atrasado: era el {date}',
     'rem.today': 'Hoy', 'rem.tomorrow': 'Mañana', 'rem.inDays': 'En {n} días · {date}', 'rem.markSown': 'Marcar sembrado', 'rem.startHarvest': 'Empezar a cosechar',
     'rem.calendar': 'Añadir al calendario del móvil', 'rem.notifyOn': 'Activar notificaciones',
@@ -202,6 +210,7 @@ export const TOOLS_STRINGS = {
     'help.gallery.steps': 'Mira las flores que comparten floristas de todo el mundo, las más nuevas primero.\nInicia sesión para compartir una foto con tu tienda, precio y contacto.\nDa me gusta a las publicaciones; toca la bandera para denunciar una que incumpla las normas.',
   },
   pt: {
+    'photo.bad': 'Não foi possível abrir essa foto. Tente JPG ou PNG.', 'admin.backToApp': 'Voltar ao app', 'auth.newPasswordTitle': 'Escolha uma nova senha', 'auth.savePassword': 'Salvar nova senha',
     'rem.title': 'Lembretes', 'rem.sow': 'Semear {name}', 'rem.cut': 'Primeiro corte: {name}', 'rem.overdue': 'Atrasado – era em {date}',
     'rem.today': 'Hoje', 'rem.tomorrow': 'Amanhã', 'rem.inDays': 'Em {n} dias · {date}', 'rem.markSown': 'Marcar semeado', 'rem.startHarvest': 'Começar a colher',
     'rem.calendar': 'Adicionar ao calendário do celular', 'rem.notifyOn': 'Ativar notificações',

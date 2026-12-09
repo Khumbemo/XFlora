@@ -1,10 +1,10 @@
 // Sowing and first-cut reminders worked out from the planting plan,
 // plus phone notifications and a calendar (.ics) export.
 import { byId } from '../data/flowers.js';
-import { addDays, toISODate } from './recommend.js';
+import { addDays, toISODate, parseDate } from './recommend.js';
 
 const DAY = 86400000;
-export const parseISO = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+export const parseISO = parseDate;
 const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
 // Every open reminder up to `horizon` days ahead (overdue ones included), soonest first.

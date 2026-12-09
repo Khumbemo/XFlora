@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheck, LogOut, Images, Users, Heart, Trash2, RefreshCw, Loader2, Search, MapPin, Store, Flag, CheckCheck } from 'lucide-react';
+import { ShieldCheck, LogOut, Images, Users, Heart, Trash2, RefreshCw, Loader2, Search, MapPin, Store, Flag, CheckCheck, ArrowLeft } from 'lucide-react';
 import { supabase } from '../lib/supabase.js';
 import { listPosts, deletePost, listReports, dismissReports } from '../lib/gallery.js';
 import { useAuth } from '../lib/auth.jsx';
 import { fmtDate } from '../lib/recommend.js';
 import { useT } from '../i18n/index.jsx';
 
-export default function AdminPanel({ onExit }) {
+export default function AdminPanel({ onExit, onBack }) {
   const t = useT();
   const auth = useAuth();
   const [tab, setTab] = useState('posts');
@@ -69,7 +69,10 @@ export default function AdminPanel({ onExit }) {
     <div className="app admin-app">
       <header className="topbar">
         <div className="brand"><ShieldCheck size={22} /><span>XFlora Admin</span></div>
-        <button className="btn ghost sm light" onClick={signOut}><LogOut size={16} /> {t('admin.signOut')}</button>
+        <div className="row gap-sm">
+          <button className="btn ghost sm light" onClick={onBack}><ArrowLeft size={16} /> {t('admin.backToApp')}</button>
+          <button className="btn ghost sm light" onClick={signOut}><LogOut size={16} /> {t('admin.signOut')}</button>
+        </div>
       </header>
       <main className="content">
         <div className="stack">

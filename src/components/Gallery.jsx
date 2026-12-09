@@ -47,7 +47,8 @@ export default function Gallery({ settings }) {
   async function onFile(e) {
     const f = e.target.files?.[0];
     e.target.value = '';
-    if (f) setImage(await shrinkImage(f, 1200, 0.8));
+    if (!f) return;
+    try { setImage(await shrinkImage(f, 1200, 0.8)); } catch { setError(t('photo.bad')); }
   }
 
   async function submit(e) {
@@ -160,7 +161,8 @@ export default function Gallery({ settings }) {
             <div className="post-body">
               <div className="row">
                 <strong className="grow">{p.flower}</strong>
-                <button className={`like ${liked[p.id] ? 'on' : ''}`} onClick={() => like(p.id)} aria-label={t('gallery.like')}>
+                <button className={`like ${liked[p.id] ? 'on' : ''}`} onClick={() => like(p.id)} aria-label={t('gallery.like')}
+                  disabled={isOnline && !auth.user} title={isOnline && !auth.user ? t('gallery.signInToPost') : undefined}>
                   <Heart size={18} fill={liked[p.id] ? 'currentColor' : 'none'} /> {p.likes || 0}
                 </button>
               </div>

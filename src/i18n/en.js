@@ -353,4 +353,8 @@ export const en = {
   'admin.reports': "Reports",
   'admin.reportedTimes': "Reported {n}×",
   'admin.keep': "Keep post",
+  'photo.bad': "That photo couldn’t be opened. Try a JPG or PNG.",
+  'admin.backToApp': "Back to app",
+  'auth.newPasswordTitle': "Choose a new password",
+  'auth.savePassword': "Save new password",
 };
