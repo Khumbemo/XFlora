@@ -68,7 +68,6 @@ export default function Cooler({ cooler, setCooler }) {
               </div>
             ))}
           </div>
-          <p className="tiny strong-on-photo">{t('cool.note')}</p>
         </>
       )}
     </>

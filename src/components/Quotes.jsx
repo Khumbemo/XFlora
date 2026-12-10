@@ -66,12 +66,13 @@ export default function Quotes({ quotes, setQuotes, orders, recipes, customers, 
   return (
     <>
       <div className="card no-print">
-        <h3>{t('quote.business')}</h3>
+        <details className="more"><summary>{t('quote.business')}</summary>
         <div className="form">
           <label>{t('settings.farmName')}<input maxLength={80} value={settings.farmName} onChange={(e) => setSettings((s) => ({ ...s, farmName: e.target.value }))} /></label>
           <label>{t('quote.details')}<textarea rows="2" maxLength={300} placeholder={t('quote.detailsPh')} value={settings.businessDetails || ''}
             onChange={(e) => setSettings((s) => ({ ...s, businessDetails: e.target.value }))} /></label>
         </div>
+        </details>
       </div>
 
       {draft ? (

@@ -2,6 +2,7 @@
   "appId": "com.xflora.planner",
   "appName": "XFlora",
   "webDir": "dist",
+  "backgroundColor": "#fde4ea",
   "android": {
     "allowMixedContent": false,
     "minWebViewVersion": 80
@@ -14,7 +15,7 @@
   },
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 600,
+      "launchShowDuration": 0,
       "launchAutoHide": true,
       "backgroundColor": "#fde4ea",
       "showSpinner": false

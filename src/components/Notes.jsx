@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import { Camera, Save, Search, Trash2, NotebookPen } from 'lucide-react';
 import { shrinkImage } from '../lib/store.js';
-import { fmtDate } from '../lib/recommend.js';
+import { fmtDate, parseDate, toISODate } from '../lib/recommend.js';
 import { useT } from '../i18n/index.jsx';
 
 const TAGS = ['general', 'id', 'weed', 'disease', 'harvest', 'customer'];
 
-export default function Notes({ notes, setNotes, addNote }) {
+// Notes for one calendar day (`date`), or all of them when scope is 'all'.
+export default function Notes({ date, scope, setScope, notes, setNotes, addNote }) {
   const t = useT();
   const fileRef = useRef();
   const [title, setTitle] = useState('');
@@ -28,22 +29,20 @@ export default function Notes({ notes, setNotes, addNote }) {
   function submit(e) {
     e.preventDefault();
     if (!title.trim() && !text.trim()) return;
-    addNote({ title: title.trim() || t('notes.untitled'), text, tag, photo });
+    // A note for today keeps the time; one for another day is stamped at noon that day.
+    const at = date === toISODate(new Date()) ? new Date() : parseDate(date);
+    if (date !== toISODate(new Date())) at.setHours(12);
+    addNote({ date: at.toISOString(), title: title.trim() || t('notes.untitled'), text, tag, photo });
     setTitle(''); setText(''); setPhoto(null);
   }
 
-  const shown = notes.filter((n) =>
-    (filter === 'all' || n.tag === filter) &&
-    (!q || `${n.title} ${n.text}`.toLowerCase().includes(q.toLowerCase())));
+  const ofDay = notes.filter((n) => toISODate(new Date(n.date)) === date);
+  const shown = (scope === 'day' ? ofDay : [...notes].sort((a, b) => String(b.date).localeCompare(String(a.date)))).filter((n) =>
+    scope === 'day' || ((filter === 'all' || n.tag === filter) &&
+    (!q || `${n.title} ${n.text}`.toLowerCase().includes(q.toLowerCase()))));
 
   return (
-    <div className="stack">
-      <div className="hero-band slim">
-        <div className="eyebrow">{t('notes.eyebrow')}</div>
-        <h1>{t('notes.title')}</h1>
-        <p>{t('notes.sub')}</p>
-      </div>
-
+    <>
       <form className="card" onSubmit={submit}>
         <h3>{t('notes.new')}</h3>
         <input value={title} placeholder={t('notes.titlePh')} onChange={(e) => setTitle(e.target.value)} />
@@ -62,7 +61,12 @@ export default function Notes({ notes, setNotes, addNote }) {
         {photoErr && <p className="small error-text">{photoErr}</p>}
       </form>
 
-      <div className="row gap">
+      <div className="seg">
+        <button className={scope === 'day' ? 'on' : ''} onClick={() => setScope('day')}>{t('plan.thisDay', { n: ofDay.length })}</button>
+        <button className={scope === 'all' ? 'on' : ''} onClick={() => setScope('all')}>{t('plan.allDays', { n: notes.length })}</button>
+      </div>
+
+      {scope === 'all' && <div className="row gap">
         <div className="search grow">
           <Search size={18} />
           <input value={q} placeholder={t('notes.search')} onChange={(e) => setQ(e.target.value)} />
@@ -71,7 +75,7 @@ export default function Notes({ notes, setNotes, addNote }) {
           <option value="all">{t('common.all')}</option>
           {TAGS.map((x) => <option key={x} value={x}>{t(`tag.${x}`)}</option>)}
         </select>
-      </div>
+      </div>}
 
       {shown.length === 0 && (
         <div className="empty-state"><NotebookPen size={36} strokeWidth={1.5} /><p>{t('notes.empty')}</p></div>
@@ -91,6 +95,6 @@ export default function Notes({ notes, setNotes, addNote }) {
           </div>
         ))}
       </div>
-    </div>
+    </>
   );
 }

@@ -40,7 +40,6 @@ export default function Stock({ stock, setStock, plan }) {
           <label>{t('stock.source')}<input maxLength={60} placeholder={t('stock.sourcePh')} {...field('source')} /></label>
         </div>
         <button className="btn"><Plus size={18} /> {t('common.add')}</button>
-        <p className="muted small">{t('stock.hint')}</p>
       </form>
 
       {short.length > 0 && (

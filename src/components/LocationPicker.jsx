@@ -44,7 +44,7 @@ export default function LocationPicker({ settings, setSettings }) {
           <span className="grow"><b>{loc.name}</b> <span className="muted small">({loc.lat}, {loc.lon})</span></span>
           <button className="btn ghost sm" onClick={() => setSettings((s) => ({ ...s, location: null }))}><X size={15} /> {t('wx.clear')}</button>
         </div>
-      ) : <p className="small muted">{t('wx.placeHelp')}</p>}
+      ) : null}
       <form className="row gap-sm" onSubmit={search}>
         <div className="search grow">
           <Search size={18} />

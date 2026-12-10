@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { CalendarDays, ScanLine, Images, NotebookPen, BookOpen, Store, Settings as SettingsIcon, CircleHelp } from 'lucide-react';
+import { CalendarDays, ScanLine, Images, BookOpen, Store, Settings as SettingsIcon, CircleHelp } from 'lucide-react';
 import { useStored, uid } from './lib/store.js';
 import { toISODate } from './lib/recommend.js';
 import { resolveTheme } from './data/themes.js';
@@ -7,7 +7,6 @@ import { I18nProvider, useT } from './i18n/index.jsx';
 import Today from './components/Today.jsx';
 import Identify from './components/Identify.jsx';
 import Gallery from './components/Gallery.jsx';
-import Notes from './components/Notes.jsx';
 import Guide from './components/Guide.jsx';
 import Shop from './components/Shop.jsx';
 import Settings from './components/Settings.jsx';
@@ -25,7 +24,6 @@ const TABS = [
   { id: 'shop', key: 'nav.shop', Icon: Store },
   { id: 'identify', key: 'nav.identify', Icon: ScanLine },
   { id: 'gallery', key: 'nav.gallery', Icon: Images },
-  { id: 'notes', key: 'nav.notes', Icon: NotebookPen },
   { id: 'threats', key: 'nav.guide', Icon: BookOpen },
 ];
 
@@ -47,6 +45,8 @@ export default function App() {
 function Gate({ settings, setSettings }) {
   const auth = useAuth();
   const [splash, setSplash] = useState(true);
+  const [mounted, setMounted] = useState(false);
+  const showApp = useCallback(() => setMounted(true), []);
   const endSplash = useCallback(() => setSplash(false), []);
   const [adminMode, setAdminMode] = useState(() => window.location.hash === '#admin');
   const theme = resolveTheme(settings.theme, settings.hemisphere, settings.customWallpaper);
@@ -61,7 +61,7 @@ function Gate({ settings, setSettings }) {
   const exitAdmin = () => { history.replaceState(null, '', window.location.pathname); setAdminMode(false); };
 
   let screen;
-  if (!auth.ready) screen = null;
+  if (!mounted || !auth.ready) screen = null;
   else if (auth.recovering) screen = <div className="app" style={themeStyle}><NewPasswordScreen /></div>;
   else if (adminMode) {
     screen = auth.isAdmin
@@ -76,7 +76,7 @@ function Gate({ settings, setSettings }) {
   return (
     <div style={adminMode ? themeStyle : undefined}>
       {screen}
-      {splash && <Splash onDone={endSplash} />}
+      {splash && <Splash onReady={showApp} onDone={endSplash} />}
     </div>
   );
 }
@@ -116,8 +116,9 @@ function Shell({ settings, setSettings }) {
   const mainRef = useRef(null);
   const slide = useRef(0);
   const [toast, setToast] = useState('');
-  // Planning lives inside the Calendar tab.
+  // Planning and notes live inside the Calendar tab.
   const go = (id, view = null) => {
+    if (id === 'notes') { setTab('today'); setSub({ plan: 'notes' }); return; }
     if (id === 'plan') { setTab('today'); setSub({ plan: view || 'plantings' }); return; }
     setTab(id); setSub(view); window.scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -176,7 +177,6 @@ function Shell({ settings, setSettings }) {
         {tab === 'identify' && <Identify {...shared} />}
         {tab === 'shop' && <Shop key={sub || 'shop'} initialView={sub} {...shared} />}
         {tab === 'gallery' && <Gallery {...shared} />}
-        {tab === 'notes' && <Notes {...shared} />}
         {tab === 'threats' && <Guide key={sub || 'guide'} initialView={sub} {...shared} />}
         {tab === 'help' && <Help goTo={go} />}
         {tab === 'settings' && (

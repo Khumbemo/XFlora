@@ -58,8 +58,11 @@ export default function Orders({ orders, setOrders, plan, settings, recipes = []
           <label>{t('orders.kind')}
             <select {...field('kind')}>{ORDER_KINDS.map((k) => <option key={k} value={k}>{t(`orderKind.${k}`)}</option>)}</select>
           </label>
-          <label>{t('orders.stems')}<input type="number" min="0" inputMode="numeric" {...field('stems')} /></label>
           <label>{t('orders.price', { cur })}<input type="number" min="0" step="0.01" inputMode="decimal" {...field('price')} /></label>
+        </div>
+        <details className="more"><summary>{t('common.more')}</summary>
+        <div className="form">
+          <label>{t('orders.stems')}<input type="number" min="0" inputMode="numeric" {...field('stems')} /></label>
           <label>{t('gallery.contact')}<input maxLength={80} {...field('contact')} /></label>
           {recipes.length > 0 && (<>
             <label>{t('rec.recipe')}
@@ -72,6 +75,7 @@ export default function Orders({ orders, setOrders, plan, settings, recipes = []
           </>)}
         </div>
         <textarea rows="2" maxLength={500} placeholder={t('orders.notesPh')} {...field('notes')} />
+        </details>
         {err && <p className="small error-text">{err}</p>}
         <button className="btn"><Plus size={18} /> {t('common.add')}</button>
       </form>
@@ -116,10 +120,9 @@ export default function Orders({ orders, setOrders, plan, settings, recipes = []
                     </div>
                   )}
                   <div className="chips">
-                    {inSeason.slice(0, 8).map((f) => <span key={f.id} className="chip"><Flower2 size={13} /> {f.name}</span>)}
+                    {inSeason.slice(0, 4).map((f) => <span key={f.id} className="chip"><Flower2 size={13} /> {f.name}</span>)}
                     {fromBeds.length === 0 && inSeason.length === 0 && <span className="muted">{t('today.fewFlowers')}</span>}
                   </div>
-                  {fromBeds.length === 0 && <p className="muted small">{t('orders.noneFromBeds')}</p>}
                 </div>
               )}
               <div className="row gap">

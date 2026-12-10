@@ -69,7 +69,6 @@ export default function Recipes({ recipes, setRecipes, plan, harvests, settings 
             <label>{t('rec.labour')}<input type="number" min="0" max="300" inputMode="numeric" value={draft.labour} onChange={(e) => setD({ labour: e.target.value })} /></label>
           </div>
           <p className="small"><b>{t('rec.suggested', { price: fmtMoney(live.price, cur) })}</b> · {t('rec.stemsTotal', { n: live.stems })}</p>
-          <p className="muted small">{t('rec.priceHint')}</p>
           {err && <p className="small error-text">{err}</p>}
           <div className="row gap">
             <button className="btn" onClick={save}><Save size={18} /> {t('common.save')}</button>

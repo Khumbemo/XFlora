@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, Trash2, ArrowRight, Sprout, Scissors, LayoutGrid, Package, TriangleAlert, TrendingUp, Info } from 'lucide-react';
+import { Plus, Trash2, ArrowRight, Sprout, Scissors, LayoutGrid, Package, TriangleAlert, TrendingUp, Info, ChevronDown, NotebookPen } from 'lucide-react';
 import Harvest from './Harvest.jsx';
 import Beds from './Beds.jsx';
 import Stock from './Stock.jsx';
@@ -8,12 +8,14 @@ import { CareDetails } from './Care.jsx';
 import { bedNames, stockStatus } from '../lib/farm.js';
 import { FLOWERS, FLOWERS_AZ, byId } from '../data/flowers.js';
 import { addDays, fmtDate, toISODate, followOnSuggestions } from '../lib/recommend.js';
+import Notes from './Notes.jsx';
 import { useT } from '../i18n/index.jsx';
 
 const STATUSES = ['planned', 'sown', 'growing', 'harvesting', 'done'];
 
 const VIEWS = [
   { id: 'plantings', key: 'h.tabPlantings', Icon: Sprout },
+  { id: 'notes', key: 'nav.notes', Icon: NotebookPen },
   { id: 'beds', key: 'beds.tab', Icon: LayoutGrid },
   { id: 'forecast', key: 'fc.tab', Icon: TrendingUp },
   { id: 'stock', key: 'stock.tab', Icon: Package },
@@ -21,7 +23,7 @@ const VIEWS = [
 ];
 
 // The plan for one calendar day: `date` is the selected day, onDate changes it.
-export default function Plan({ date, onDate, openView, settings, plan, setPlan, addPlanting, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, recipes, setRecipes, expenses = [] }) {
+export default function Plan({ date, onDate, openView, settings, plan, setPlan, notes, setNotes, addNote, addPlanting, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, recipes, setRecipes, expenses = [] }) {
   const [careOpen, setCareOpen] = useState(null);
   const t = useT();
   const [view, setView] = useState('plantings');
@@ -61,6 +63,7 @@ export default function Plan({ date, onDate, openView, settings, plan, setPlan, 
         ))}
       </div>
 
+      {view === 'notes' && <Notes date={date} scope={scope} setScope={setScope} notes={notes} setNotes={setNotes} addNote={addNote} />}
       {view === 'harvest' && <Harvest date={date} plan={plan} harvests={harvests} setHarvests={setHarvests} settings={settings} expenses={expenses} />}
       {view === 'beds' && <Beds date={date} beds={beds} setBeds={setBeds} plan={plan} setPlan={setPlan} settings={settings} addPlanting={addPlanting} />}
       {view === 'stock' && <Stock stock={stock} setStock={setStock} plan={plan} />}
@@ -76,9 +79,9 @@ export default function Plan({ date, onDate, openView, settings, plan, setPlan, 
               {FLOWERS_AZ.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
             </select>
           </label>
-          <label>{t('plan.date')}
-            <input type="date" value={date} onChange={(e) => e.target.value && onDate(e.target.value)} />
-          </label>
+        </div>
+        <details className="more"><summary>{t('common.more')}</summary>
+        <div className="form">
           <label>{t('plan.bed')}
             <input value={bed} list="bed-names" placeholder={t('plan.bedPh')} onChange={(e) => setBed(e.target.value)} />
             <datalist id="bed-names">{bedList.map((b) => <option key={b} value={b} />)}</datalist>
@@ -100,6 +103,7 @@ export default function Plan({ date, onDate, openView, settings, plan, setPlan, 
           )}
         </div>
         {repeat !== '1' && <p className="muted small">{t('succ.hint', { n: repeat, w: every, last: fmtDate(addDays(date, (Number(repeat) - 1) * Number(every) * 7)) })}</p>}
+        </details>
         <button className="btn" onClick={() => {
           const n = Number(repeat) || 1, q = Math.max(0, Math.round(Number(qty) || 0));
           for (let i = 0; i < n; i++) addPlanting(flowerId, toISODate(addDays(date, i * Number(every) * 7)), bed.trim(), q);
@@ -114,7 +118,7 @@ export default function Plan({ date, onDate, openView, settings, plan, setPlan, 
           <button className={scope === 'day' ? 'on' : ''} onClick={() => setScope('day')}>{t('plan.thisDay', { n: ofDay.length })}</button>
           <button className={scope === 'all' ? 'on' : ''} onClick={() => setScope('all')}>{t('plan.allDays', { n: listed.length })}</button>
         </div>
-        <label className="small check"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> {t('plan.showDone')}</label>
+        {plan.some((p) => p.status === 'done') && <label className="small check"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> {t('plan.showDone')}</label>}
       </div>
 
       {items.length === 0 && (
@@ -135,15 +139,17 @@ export default function Plan({ date, onDate, openView, settings, plan, setPlan, 
                     {p.bed && <>{p.bed} · </>}{p.qty > 0 && <>{t('plan.qtyN', { n: p.qty })} · </>}{t('plan.planted', { date: fmtDate(p.plantDate) })} · {t('plan.firstCut', { date: fmtDate(addDays(p.plantDate, f.daysToBloom)) })}
                   </div>
                 </div>
-                <input className="qty-input" type="number" min="0" inputMode="numeric" value={p.qty || ''} placeholder={t('plan.qty')}
-                  aria-label={t('plan.qty')} title={t('plan.qtyPh')} onChange={(e) => update(p.id, { qty: Math.max(0, Math.round(Number(e.target.value) || 0)) })} />
+                {careOpen === p.id && <input className="qty-input" type="number" min="0" inputMode="numeric" value={p.qty || ''} placeholder={t('plan.qty')}
+                  aria-label={t('plan.qty')} title={t('plan.qtyPh')} onChange={(e) => update(p.id, { qty: Math.max(0, Math.round(Number(e.target.value) || 0)) })} />}
                 <select value={p.status} aria-label="Status" onChange={(e) => update(p.id, { status: e.target.value })}>
                   {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
                 </select>
+                <button className="icon-btn" aria-label={t('common.more')} aria-expanded={careOpen === p.id} onClick={() => setCareOpen(careOpen === p.id ? null : p.id)}><ChevronDown size={18} className={`chev ${careOpen === p.id ? 'up' : ''}`} /></button>
               </div>
               {p.status === 'planned' && p.qty > 0 && short.has(p.flowerId) && (
                 <div className="small warn-text"><TriangleAlert size={14} /> {t('stock.plantingShort')}</div>
               )}
+              {careOpen === p.id && (<>
               <textarea rows="2" placeholder={t('plan.notesPh')} value={p.notes} onChange={(e) => update(p.id, { notes: e.target.value })} />
               {fo && (
                 <div className="small">
@@ -151,16 +157,16 @@ export default function Plan({ date, onDate, openView, settings, plan, setPlan, 
                   {fo.candidates.length ? fo.candidates.map((c) => c.name).join(', ') : t('plan.restOrManure')}
                 </div>
               )}
-              {careOpen === p.id && <CareDetails id={p.flowerId} />}
+              <CareDetails id={p.flowerId} />
               <div className="row gap wrap">
                 {fo?.candidates[0] && (
                   <button className="btn ghost sm" onClick={() => addPlanting(fo.candidates[0].id, toISODate(fo.bedFree), p.bed)}>
                     <ArrowRight size={16} /> {t('plan.planNext', { name: fo.candidates[0].name })}
                   </button>
                 )}
-                <button className="btn ghost sm" aria-expanded={careOpen === p.id} onClick={() => setCareOpen(careOpen === p.id ? null : p.id)}><Info size={16} /> {t('care.howToCut')}</button>
                 <button className="btn ghost sm danger-text" onClick={() => remove(p.id)}><Trash2 size={16} /> {t('common.delete')}</button>
               </div>
+              </>)}
             </div>
           );
         })}

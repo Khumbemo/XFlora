@@ -31,9 +31,7 @@ export default function Shop(props) {
   return (
     <div className="stack">
       <div className="hero-band slim no-print">
-        <div className="eyebrow">{t('shop.eyebrow')}</div>
         <h1>{t('shop.title')}</h1>
-        <p>{t('shop.sub')}</p>
       </div>
       <div className="seg scroll no-print" role="tablist">
         {VIEWS.map(({ id, key, Icon }) => (

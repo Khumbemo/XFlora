@@ -62,9 +62,7 @@ export default function Identify({ settings, addNote, addPlanting, goTo }) {
   return (
     <div className="stack">
       <div className="hero-band">
-        <div className="eyebrow">{t('id.eyebrow')}</div>
-        <h1>{mode === 'plant' ? t('id.titlePlant') : t('id.titleDisease')}</h1>
-        <p>{mode === 'plant' ? t('id.subPlant') : t('id.subDisease')}</p>
+        <h1>{t('nav.identify')}</h1>
       </div>
 
       <div className="seg">
@@ -103,7 +101,6 @@ export default function Identify({ settings, addNote, addPlanting, goTo }) {
             {busy ? <><Loader2 size={18} className="spin" /> {t('id.identifying')}</> : <><ScanLine size={18} /> {t('id.identify')}</>}
           </button>
         </div>
-        {mode === 'disease' && <p className="muted small">{t('id.diseaseHint')}</p>}
       </div>
 
       {error && <div className="card error">{error}</div>}

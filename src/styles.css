@@ -60,7 +60,7 @@ code { background: var(--lime-soft); padding: 1px 5px; border-radius: 6px; }
   background: #1d2a17 var(--wallpaper) center / cover no-repeat;
   transition: background-image .4s;
 }
-.hero-band.slim { min-height: 190px; padding: 28px 20px 24px; }
+.hero-band.slim { min-height: 0; padding: 18px 20px 14px; }
 .hero-band::after {
   content: ""; position: absolute; inset: 0;
   background:
@@ -408,6 +408,8 @@ body { background: transparent; }
 
 .splash.reduced .splash-petal, .splash.reduced .splash-core, .splash.reduced .splash-title h1, .splash.reduced .splash-title p { animation-duration: .01s; animation-delay: 0s; }
 .splash.reduced .sp { display: none; }
+/* Nothing starts until the photos are loaded and the app is on screen. */
+.splash.waiting * { animation: none !important; }
 
 /* ---------- Sign up / log in ---------- */
 .auth { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 56px 16px 32px; gap: 14px; position: relative; }
@@ -888,3 +890,15 @@ body { overflow-x: hidden; }
 
 /* Top and bottom bars: solid, so page content never shows through the logo or icons */
 .topbar, .tabbar { background: color-mix(in srgb, var(--lime-dark) 97%, transparent); backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* ---------- Optional fields and details stay folded ---------- */
+.more > summary { cursor: pointer; font-weight: 600; color: var(--lime-dark); padding: 6px 0; }
+.more[open] > summary { margin-bottom: 8px; }
+.hero-band:not(.slim) { min-height: 0 !important; }
+.day-plan .seg button { white-space: nowrap; }
+
+/* A second dot, in another colour, on days that have notes. */
+.cal-grid button { position: relative; }
+.cal-grid button.noted::before { content: ''; position: absolute; left: 50%; bottom: 5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #d99a1c; }
+.cal-grid button.noted.dot::before { margin-left: 3px; }
+.cal-grid button.noted.dot::after { margin-left: -6px; }

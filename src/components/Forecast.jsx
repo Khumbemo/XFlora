@@ -19,7 +19,6 @@ export default function Forecast({ plan, settings, orders, recipes }) {
     <>
       <div className="card">
         <h3><TrendingUp size={18} /> {t('fc.title')}</h3>
-        <p className="small muted">{t('fc.sub', { n: total })}</p>
         {total === 0 ? <p className="small">{t('fc.none')}</p> : (
           <div className="fc-bars" role="img" aria-label={t('fc.title')}>
             {fc.weeks.map((w, i) => {
@@ -79,7 +78,6 @@ export default function Forecast({ plan, settings, orders, recipes }) {
           <p className="small"><Info size={15} /> {t('fc.missing', { names: fc.missingQty.map((p) => byId[p.flowerId]?.name).join(', ') })}</p>
         </div>
       )}
-      <p className="tiny strong-on-photo">{t('fc.note')}</p>
     </>
   );
 }

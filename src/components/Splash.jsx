@@ -10,12 +10,16 @@ const SEASONS = [
   { id: 'winter', corner: 'br', particle: 'snow' },
 ];
 
-const DURATION = 3400; // ms until the app starts to show
+const FINISHED = 3300; // ms until the last part (the tagline) has fully appeared
+const HOLD = 1200; // ms the finished picture stays on screen
 
 function rand(min, max) { return min + Math.random() * (max - min); }
 
-export default function Splash({ onDone }) {
+// It waits until the photos are loaded and the screen is really visible, always plays to
+// the end, and loads the app behind it (onReady) only once nothing is moving any more.
+export default function Splash({ onReady, onDone }) {
   const t = useT();
+  const [playing, setPlaying] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -36,16 +40,33 @@ export default function Splash({ onDone }) {
     }))), []);
 
   useEffect(() => {
-    const total = reduced ? 600 : DURATION;
-    const t1 = setTimeout(() => setLeaving(true), total);
-    const t2 = setTimeout(onDone, total + 650);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, [onDone, reduced]);
+    let live = true;
+    let frame;
+    const photos = SEASONS.map(({ id }) => {
+      const img = new Image();
+      img.src = `/wallpapers/${id}.jpg`;
+      return img.decode().catch(() => {});
+    });
+    Promise.race([Promise.all(photos), new Promise((r) => setTimeout(r, 2500))]).then(() => {
+      if (live) frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setPlaying(true)); });
+    });
+    return () => { live = false; cancelAnimationFrame(frame); };
+  }, []);
 
-  const skip = () => { setLeaving(true); setTimeout(onDone, 400); };
+  useEffect(() => {
+    if (!playing) return undefined;
+    const end = reduced ? 300 : FINISHED;
+    const hold = reduced ? 2000 : HOLD;
+    const ids = [
+      setTimeout(onReady, end + 100),
+      setTimeout(() => setLeaving(true), end + hold),
+      setTimeout(onDone, end + hold + 650),
+    ];
+    return () => ids.forEach(clearTimeout);
+  }, [playing, reduced, onReady, onDone]);
 
   return (
-    <div className={`splash ${leaving ? 'leaving' : ''} ${reduced ? 'reduced' : ''}`} onClick={skip} role="presentation">
+    <div className={`splash ${leaving ? 'leaving' : ''} ${reduced ? 'reduced' : ''} ${playing ? '' : 'waiting'}`} role="presentation">
       <div className="splash-particles" aria-hidden="true">
         {particles.map((p) => <span key={p.key} className={`sp ${p.kind} from-${p.corner}`} style={p.style} />)}
       </div>

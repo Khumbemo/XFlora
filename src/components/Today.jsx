@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Lightbulb, Plus, Check, ScanLine, ArrowRight, CalendarRange, Flower2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Check, ArrowRight, CalendarRange, Flower2 } from 'lucide-react';
 import { recommend, yearCalendar, addDays, fmtDate, parseDate, toISODate, monthName } from '../lib/recommend.js';
 import { byId } from '../data/flowers.js';
 import { useT } from '../i18n/index.jsx';
@@ -16,7 +16,7 @@ function fmtWeekday(d) {
   return d.toLocaleDateString(document.documentElement.lang || undefined, { weekday: 'narrow' });
 }
 
-function MonthGrid({ selected, onSelect, plan }) {
+function MonthGrid({ selected, onSelect, plan, notes }) {
   const [view, setView] = useState(() => new Date(selected.getFullYear(), selected.getMonth(), 1));
   const selMonth = toISODate(selected).slice(0, 7);
   useEffect(() => { setView(new Date(selected.getFullYear(), selected.getMonth(), 1)); }, [selMonth]);
@@ -28,6 +28,7 @@ function MonthGrid({ selected, onSelect, plan }) {
   const selKey = toISODate(selected);
   // A dot on every day something is planted or ready for its first cut.
   const planned = new Set(plan.filter((p) => p.status !== 'done').flatMap((p) => [p.plantDate, byId[p.flowerId] && toISODate(addDays(p.plantDate, byId[p.flowerId].daysToBloom))]));
+  const noted = new Set(notes.map((n) => toISODate(new Date(n.date))));
 
   const cells = [];
   for (let i = 0; i < offset; i++) cells.push(null);
@@ -45,7 +46,7 @@ function MonthGrid({ selected, onSelect, plan }) {
         {cells.map((d, i) => {
           if (!d) return <span key={`e${i}`} />;
           const key = toISODate(new Date(y, m, d));
-          const cls = [key === selKey && 'sel', key === todayKey && 'today', planned.has(key) && 'dot'].filter(Boolean).join(' ');
+          const cls = [key === selKey && 'sel', key === todayKey && 'today', planned.has(key) && 'dot', noted.has(key) && 'noted'].filter(Boolean).join(' ');
           return <button key={key} className={cls} onClick={() => onSelect(new Date(y, m, d))}>{d}</button>;
         })}
       </div>
@@ -57,11 +58,11 @@ export default function Today({ openPlan, ...shared }) {
   const { settings, setSettings, plan, setPlan, addPlanting, goTo, orders, customers } = shared;
   const t = useT();
   const [date, setDate] = useState(() => new Date());
+  const [showAll, setShowAll] = useState(false);
   const [showYear, setShowYear] = useState(false);
   const [added, setAdded] = useState({});
   const rec = useMemo(() => recommend(date, settings.hemisphere, plan), [date, settings.hemisphere, plan]);
   const year = useMemo(() => yearCalendar(settings.hemisphere), [settings.hemisphere]);
-  const reasonText = (reasons) => reasons.map(([k, v]) => t(k, v)).join(' · ');
   const dayKey = toISODate(date);
   const isAdded = (id) => Boolean(added[`${dayKey}:${id}`]);
   const add = (id) => { addPlanting(id, dayKey); setAdded((a) => ({ ...a, [`${dayKey}:${id}`]: true })); };
@@ -82,17 +83,7 @@ export default function Today({ openPlan, ...shared }) {
           <>
             <h1>{t('today.plantNext', { name: '\u0000' }).split('\u0000').flatMap((part, i) =>
               i === 0 ? [part] : [<em key={i}>{top.flower.name}</em>, part])}</h1>
-            <p><i>{top.flower.latin}</i> · {t('today.firstCut', { date: fmtDate(top.harvest) })}</p>
-            <p className="reasons">{reasonText(top.reasons)}</p>
-            <p className="tip"><Lightbulb size={16} /> {top.flower.tip}</p>
-            <div className="actions">
-              <button className="btn big" disabled={isAdded(top.flower.id)} onClick={() => add(top.flower.id)}>
-                {isAdded(top.flower.id) ? <><Check size={18} /> {t('today.addedToPlan')}</> : <><Plus size={18} /> {t('today.addToPlan')}</>}
-              </button>
-              <button className="btn big outline-light" onClick={() => goTo('identify')}>
-                <ScanLine size={18} /> {t('today.identify')}
-              </button>
-            </div>
+            <p>{t('today.firstCut', { date: fmtDate(top.harvest) })}</p>
           </>
         ) : (
           <>
@@ -102,23 +93,22 @@ export default function Today({ openPlan, ...shared }) {
         )}
       </div>
 
-      <MonthGrid selected={date} onSelect={pick} plan={plan} />
+      <MonthGrid selected={date} onSelect={pick} plan={plan} notes={shared.notes} />
 
       <section ref={planRef} className="stack day-plan">
         <Plan {...shared} date={dayKey} onDate={(iso) => setDate(parseDate(iso))} openView={openPlan} />
       </section>
 
-      {rec.sowNow.length > 1 && (
+      {rec.sowNow.length > 0 && (
         <section>
           <h3>{t('today.plantNow', { n: rec.sowNow.length })}</h3>
           <div className="list">
-            {rec.sowNow.slice(1).map(({ flower: f, harvest, reasons }) => (
+            {(showAll ? rec.sowNow : rec.sowNow.slice(0, 4)).map(({ flower: f, harvest }) => (
               <div key={f.id} className="card row">
                 <div className="flower-dot"><Flower2 size={20} /></div>
                 <div className="grow">
-                  <strong>{f.name}</strong> <span className="badge">{f.type}</span>
-                  <div className="muted small">{t('today.cutFrom', { date: fmtDate(harvest) })} · {f.sun} · {t('today.vase', { n: f.vaseLife })}</div>
-                  <div className="small">{reasonText(reasons)}</div>
+                  <strong>{f.name}</strong>
+                  <div className="muted small">{t('today.cutFrom', { date: fmtDate(harvest) })}</div>
                 </div>
                 <button className="btn ghost sm" disabled={isAdded(f.id)} onClick={() => add(f.id)}>
                   {isAdded(f.id) ? <Check size={16} /> : <><Plus size={16} /> {t('common.plan')}</>}
@@ -126,6 +116,7 @@ export default function Today({ openPlan, ...shared }) {
               </div>
             ))}
           </div>
+          {rec.sowNow.length > 4 && !showAll && <button className="btn ghost" onClick={() => setShowAll(true)}>{t('common.showAll')}</button>}
         </section>
       )}
 

@@ -24,9 +24,7 @@ export default function Threats({ goTo, switcher }) {
   return (
     <div className="stack">
       <div className="hero-band slim">
-        <div className="eyebrow">{t('threats.eyebrow')}</div>
         <h1>{t('threats.title')}</h1>
-        <p>{t('threats.sub')}</p>
       </div>
       {switcher}
       <div className="seg">
@@ -41,7 +39,6 @@ export default function Threats({ goTo, switcher }) {
         </div>
         <button className="btn ghost" onClick={() => goTo('identify')}><ScanLine size={18} /> {t('nav.identify')}</button>
       </div>
-      {t('threats.note') !== '' && <p className="muted small">{t('threats.note')}</p>}
       <div className="list guide-list">
         {shown.map((x) => (
           <div key={x.id} className={`card threat-card sev-${x.severity}`}>
@@ -54,9 +51,9 @@ export default function Threats({ goTo, switcher }) {
               <span className={`sev sev-${x.severity}`}>{t(`sev.${x.severity}`)}</span>
               <ChevronDown size={18} className={`chev ${open === x.id ? 'up' : ''}`} />
             </button>
-            <div className="small"><b>{t('threats.signs')}:</b> {x.signs}</div>
             {open === x.id && (
               <>
+                <div className="small"><b>{t('threats.signs')}:</b> {x.signs}</div>
                 <div className="small"><b>{t('threats.why')}:</b> {x.harm}</div>
                 <div className="small"><b>{t('threats.control')}:</b> {x.control}</div>
               </>

@@ -104,7 +104,6 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
   return (
     <div className="stack">
       <div className="hero-band slim">
-        <div className="eyebrow">{t('settings.eyebrow')}</div>
         <h1>{t('settings.title')}</h1>
         {credit && <a className="credit" href={credit.url} target="_blank" rel="noreferrer">Photo: {credit.author} / Unsplash</a>}
       </div>
@@ -161,7 +160,6 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
             {notifyState === 'on' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
             {t(`settings.notify.${notifyState}`)}
           </div>
-          <p className="small muted">{t('settings.notifyHelp')}</p>
           <div className="row gap wrap">
             {notifyState === 'off' && <button className="btn sm" onClick={turnOnNotify}><BellRing size={15} /> {t('settings.notifyEnable')}</button>}
             {notifyState === 'on' && <button className="btn ghost sm" onClick={() => set({ notify: false })}>{t('settings.notifyDisable')}</button>}
@@ -176,7 +174,6 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
       <Group title={t('settings.group.appearance')}>
         <div className="card">
           <h3><Palette size={18} /> {t('settings.theme')}</h3>
-          <p className="muted small">{t('settings.themeSub')}</p>
           <div className="theme-grid">
             {THEME_IDS.map((id) => {
               const selected = settings.theme === id || (settings.theme === 'auto' && id === autoSeason);
@@ -266,7 +263,7 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
         <div className="card">
           <button className="settings-link" onClick={() => goTo('help')}>
             <CircleHelp size={18} />
-            <span className="grow"><b>{t('settings.helpGuide')}</b><span className="muted small block">{t('settings.helpSub')}</span></span>
+            <span className="grow"><b>{t('settings.helpGuide')}</b></span>
             <ChevronRight size={18} />
           </button>
           <div className="settings-link static">

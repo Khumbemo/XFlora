@@ -41,9 +41,7 @@ export default function Care({ switcher, settings }) {
   return (
     <div className="stack">
       <div className="hero-band slim">
-        <div className="eyebrow">{t('care.eyebrow')}</div>
         <h1>{t('care.title')}</h1>
-        <p>{t('care.sub')}</p>
       </div>
       {switcher}
       <div className="search">
@@ -76,9 +74,9 @@ export default function Care({ switcher, settings }) {
               <GuidePhoto id={f.id} name={f.name} credit={isOpen} />
               <button className="threat-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : f.id)}>
                 <span className="grow">
-                  <strong>{f.name}</strong> <span className="badge">{f.type}</span>
+                  <strong>{f.name}</strong>
                   <span className="dots">{f.colors.slice(0, 6).map((c) => <i key={c} title={c} style={{ background: Object.values(COLOUR_GROUPS).find((g) => g.names.includes(c))?.swatch }} />)}</span>
-                  <span className="muted small block"><CalendarClock size={13} /> {t('today.vase', { n: f.vaseLife })} · <Sprout size={13} /> {t('care.yield', { n: c.stems })}</span>
+                  <span className="muted small block"><CalendarClock size={13} /> {t('today.vase', { n: f.vaseLife })}{isOpen && <> · <Sprout size={13} /> {t('care.yield', { n: c.stems })}</>}</span>
                 </span>
                 <ChevronDown size={18} className={`chev ${isOpen ? 'up' : ''}`} />
               </button>

@@ -36,9 +36,7 @@ export default function Help({ goTo }) {
   return (
     <div className="stack">
       <div className="hero-band slim">
-        <div className="eyebrow">{t('help.eyebrow')}</div>
         <h1>{t('help.title')}</h1>
-        <p>{t('help.sub')}</p>
       </div>
 
       <div className="row gap">

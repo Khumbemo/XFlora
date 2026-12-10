@@ -49,7 +49,6 @@ export default function Pricing({ settings }) {
         <button className="btn ghost sm" onClick={() => { setP((x) => ({ ...x, ...PRICING_DEFAULTS })); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
           {copied ? t('price.resetDone') : t('price.reset')}
         </button>
-        <p className="muted small">{t('price.hint')}</p>
       </div>
     </>
   );

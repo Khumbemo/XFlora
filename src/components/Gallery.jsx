@@ -131,9 +131,7 @@ export default function Gallery({ settings }) {
   return (
     <div className="stack">
       <div className="hero-band">
-        <div className="eyebrow">{t('gallery.eyebrow')}</div>
         <h1>{t('gallery.title')}</h1>
-        <p>{t('gallery.sub')}</p>
         <div className="actions">
           {canPost ? (
           <button className="btn big" onClick={openForm}>

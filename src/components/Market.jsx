@@ -60,7 +60,6 @@ export default function Market({ market, setMarket, recipes, cooler, plan, setti
               })}
             </tbody>
           </table>
-          <p className="muted small">{t('mkt.stemsHint')}</p>
         </div>
       )}
 
