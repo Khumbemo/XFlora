@@ -1,5 +1,6 @@
 // Sowing and first-cut reminders worked out from the planting plan,
 // plus phone notifications and a calendar (.ics) export.
+import { saveFile } from './native.js';
 import { byId } from '../data/flowers.js';
 import { addDays, toISODate, parseDate } from './recommend.js';
 
@@ -76,10 +77,6 @@ export function remindersICS(plan, t) {
 export function downloadICS(plan, t) {
   const { count, text } = remindersICS(plan, t);
   if (!count) return 0;
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
-  a.download = 'xflora-reminders.ics';
-  a.click();
-  URL.revokeObjectURL(a.href);
+  saveFile('xflora-reminders.ics', 'text/calendar', text);
   return count;
 }

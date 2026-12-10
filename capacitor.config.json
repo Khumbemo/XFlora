@@ -3,7 +3,11 @@
   "appName": "XFlora",
   "webDir": "dist",
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "minWebViewVersion": 80
+  },
+  "server": {
+    "errorPath": "update.html"
   },
   "ios": {
     "contentInset": "never"

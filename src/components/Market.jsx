@@ -5,6 +5,7 @@ import { marketNeeds, coolerTotals, PACK_LIST } from '../lib/shop.js';
 import { stemForecast, recipeCost } from '../lib/forecast.js';
 import { fmtMoney } from '../lib/harvest.js';
 import { toISODate, addDays } from '../lib/recommend.js';
+import { printPage } from '../lib/native.js';
 import { useT } from '../i18n/index.jsx';
 
 const fresh = () => ({ date: toISODate(addDays(new Date(), (6 - new Date().getDay() + 7) % 7 || 7)), bunches: {}, checked: {}, custom: [] });
@@ -66,7 +67,7 @@ export default function Market({ market, setMarket, recipes, cooler, plan, setti
       <div className="card">
         <div className="row">
           <h3 className="grow">{t('mkt.pack', { done, n: items.length })}</h3>
-          <button className="btn ghost sm no-print" onClick={() => window.print()}><Printer size={15} /> {t('mkt.print')}</button>
+          <button className="btn ghost sm no-print" onClick={printPage}><Printer size={15} /> {t('mkt.print')}</button>
         </div>
         <div className="checklist">
           {items.map((i) => (

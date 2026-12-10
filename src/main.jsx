@@ -11,7 +11,7 @@ import './styles.css';
 // Load the saved language before the first paint, so the app never flashes English.
 let lang = 'en';
 try { lang = JSON.parse(localStorage.getItem('xflora:settings'))?.lang || 'en'; } catch { /* first run */ }
-await loadLang(lang).catch(() => {});
+const langReady = loadLang(lang).catch(() => {});
 
 // Browser: offline cache via the service worker. Store apps: style the phone status bar instead.
 if (Capacitor.isNativePlatform()) {
@@ -21,8 +21,9 @@ if (Capacitor.isNativePlatform()) {
   import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true })).catch(() => {});
 }
 
-createRoot(document.getElementById('root')).render(
+// Not a top-level await: older Android WebViews cannot run one.
+langReady.then(() => createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>
-);
+));

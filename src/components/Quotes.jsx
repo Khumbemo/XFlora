@@ -5,6 +5,7 @@ import { fmtMoney } from '../lib/harvest.js';
 import { fmtDate, toISODate, addDays } from '../lib/recommend.js';
 import { uid } from '../lib/store.js';
 import Logo from './Logo.jsx';
+import { printPage } from '../lib/native.js';
 import { useT } from '../i18n/index.jsx';
 
 const blank = (quotes, kind = 'quote') => ({
@@ -53,8 +54,8 @@ export default function Quotes({ quotes, setQuotes, orders, recipes, customers, 
   function print(q) {
     setPrinting(q);
     document.body.classList.add('printing-doc');
-    setTimeout(() => {
-      window.print();
+    setTimeout(async () => {
+      await printPage();
       document.body.classList.remove('printing-doc');
       setPrinting(null);
     }, 50);

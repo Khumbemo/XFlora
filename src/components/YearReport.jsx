@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Scissors, ShoppingBag, Coins, Trophy, FileDown, Printer, Percent, Wallet, TrendingUp } from 'lucide-react';
 import { monthName } from '../lib/recommend.js';
 import { yearSummary, harvestCSV, fmtMoney } from '../lib/harvest.js';
+import { saveFile, printPage } from '../lib/native.js';
 import { useT } from '../i18n/index.jsx';
 import { expensesFor } from '../lib/shop.js';
 
@@ -18,12 +19,7 @@ export default function YearReport({ harvests, settings, expenses = [] }) {
 
   function exportCSV() {
     const header = [t('h.date'), t('plan.flower'), t('h.stemsCutShort'), t('h.stemsSoldShort'), t('report.priceEach'), t('h.revenue'), t('h.note')];
-    const blob = new Blob(['﻿' + harvestCSV(sum.entries, header)], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `xflora-harvest-${year}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    saveFile(`xflora-harvest-${year}.csv`, 'text/csv', '\uFEFF' + harvestCSV(sum.entries, header));
   }
 
   return (
@@ -86,7 +82,7 @@ export default function YearReport({ harvests, settings, expenses = [] }) {
 
         <div className="row gap wrap no-print">
           <button className="btn ghost" onClick={exportCSV}><FileDown size={18} /> {t('report.csv')}</button>
-          <button className="btn ghost" onClick={() => window.print()}><Printer size={18} /> {t('report.print')}</button>
+          <button className="btn ghost" onClick={printPage}><Printer size={18} /> {t('report.print')}</button>
         </div>
       </>)}
     </div>

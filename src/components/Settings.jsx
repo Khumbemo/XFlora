@@ -4,6 +4,7 @@ import {
   ShieldCheck, CircleHelp, ChevronRight, ExternalLink, Camera, Info, CheckCircle2, AlertCircle, ImagePlus, Trash2, Loader2, BellRing, CalendarPlus,
 } from 'lucide-react';
 import { useAuth } from '../lib/auth.jsx';
+import { saveFile } from '../lib/native.js';
 import { makeCustomTheme } from '../lib/customTheme.js';
 import { notifySupported, askNotifyPermission, downloadICS } from '../lib/reminders.js';
 import { CURRENCIES } from '../lib/harvest.js';
@@ -65,12 +66,8 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
   }
 
   function exportData() {
-    const blob = new Blob([JSON.stringify({ settings: { ...settings, apiKey: '', customWallpaper: undefined }, plan, notes, harvests, beds, stock, orders, recipes, customers, cooler, expenses, quotes }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `xflora-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const text = JSON.stringify({ settings: { ...settings, apiKey: '', customWallpaper: undefined }, plan, notes, harvests, beds, stock, orders, recipes, customers, cooler, expenses, quotes }, null, 2);
+    saveFile(`xflora-backup-${new Date().toISOString().slice(0, 10)}.json`, 'application/json', text);
   }
 
   async function importData(e) {

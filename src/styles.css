@@ -856,3 +856,6 @@ img, video, canvas, svg { max-width: 100%; }
 .btn.danger:hover { background: #8c1d18; }
 .blocked-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
 .blocked-row:first-of-type { border-top: 0; }
+
+/* Bottom menu: nearly solid, so page content never hides its icons */
+.tabbar { background: color-mix(in srgb, var(--lime-dark) 90%, transparent); }
