@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Scissors, ShoppingBag, Coins, Plus, Trash2, BarChart3, Flower2 } from 'lucide-react';
 import { FLOWERS_AZ, byId } from '../data/flowers.js';
 import { fmtDate, toISODate, monthName } from '../lib/recommend.js';
@@ -8,13 +8,19 @@ import { useT } from '../i18n/index.jsx';
 import YearReport from './YearReport.jsx';
 
 // Harvest & sales log: record stems cut and sold per flower, see monthly totals.
-export default function Harvest({ plan, harvests, setHarvests, settings, expenses = [] }) {
+export default function Harvest({ date, plan, harvests, setHarvests, settings, expenses = [] }) {
   const t = useT();
   const cur = settings.currency || 'USD';
   const now = new Date();
   const [view, setView] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const cutting = plan.find((p) => p.status === 'harvesting');
-  const [form, setForm] = useState({ date: toISODate(now), flowerId: cutting?.flowerId || FLOWERS_AZ[0].id, cut: '', sold: '', price: '', note: '' });
+  const [form, setForm] = useState({ date: date || toISODate(now), flowerId: cutting?.flowerId || FLOWERS_AZ[0].id, cut: '', sold: '', price: '', note: '' });
+  useEffect(() => {
+    if (!date) return;
+    const [y, m] = date.split('-').map(Number);
+    setForm((f) => ({ ...f, date }));
+    setView({ y, m: m - 1 });
+  }, [date]);
   const [err, setErr] = useState('');
   const [period, setPeriod] = useState('month');
   const sum = useMemo(() => monthSummary(harvests, view.y, view.m), [harvests, view]);

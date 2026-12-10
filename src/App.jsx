@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
-import { CalendarDays, Sprout, ScanLine, Images, NotebookPen, BookOpen, Store, Settings as SettingsIcon, CircleHelp } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CalendarDays, ScanLine, Images, NotebookPen, BookOpen, Store, Settings as SettingsIcon, CircleHelp } from 'lucide-react';
 import { useStored, uid } from './lib/store.js';
 import { toISODate } from './lib/recommend.js';
 import { resolveTheme } from './data/themes.js';
 import { I18nProvider, useT } from './i18n/index.jsx';
 import Today from './components/Today.jsx';
 import Identify from './components/Identify.jsx';
-import Plan from './components/Plan.jsx';
 import Gallery from './components/Gallery.jsx';
 import Notes from './components/Notes.jsx';
 import Guide from './components/Guide.jsx';
@@ -19,10 +18,10 @@ import AuthScreen, { NewPasswordScreen } from './components/AuthScreen.jsx';
 import AdminPanel from './components/AdminPanel.jsx';
 import { AuthProvider, useAuth } from './lib/auth.jsx';
 import { notifyDue } from './lib/reminders.js';
+import { useSwipe, useBack } from './lib/swipe.js';
 
 const TABS = [
   { id: 'today', key: 'nav.calendar', Icon: CalendarDays },
-  { id: 'plan', key: 'nav.plan', Icon: Sprout },
   { id: 'shop', key: 'nav.shop', Icon: Store },
   { id: 'identify', key: 'nav.identify', Icon: ScanLine },
   { id: 'gallery', key: 'nav.gallery', Icon: Images },
@@ -114,7 +113,44 @@ function Shell({ settings, setSettings }) {
     return () => clearInterval(id);
   }, [plan, settings.notify, t]);
 
-  const go = (id, view = null) => { setTab(id); setSub(view); window.scrollTo(0, 0); };
+  const mainRef = useRef(null);
+  const slide = useRef(0);
+  const [toast, setToast] = useState('');
+  // Planning lives inside the Calendar tab.
+  const go = (id, view = null) => {
+    if (id === 'plan') { setTab('today'); setSub({ plan: view || 'plantings' }); return; }
+    setTab(id); setSub(view); window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  // Next or previous tab, going round at the ends.
+  const step = (dir) => {
+    const at = TABS.findIndex((x) => x.id === tab);
+    slide.current = dir;
+    go(at < 0 ? 'today' : TABS[(at + dir + TABS.length) % TABS.length].id);
+  };
+  useLayoutEffect(() => {
+    const dir = slide.current;
+    slide.current = 0;
+    if (!dir || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    mainRef.current.animate([{ transform: `translate3d(${dir * 40}%,0,0)`, opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  }, [tab]);
+  useSwipe(mainRef, step);
+
+  // Back swipe: the next or previous tab. Back button: the Calendar, then press twice to leave.
+  const leaveAt = useRef(0);
+  useBack((edge) => {
+    if (edge) { step(edge === 'right' ? 1 : -1); return true; }
+    if (tab !== 'today') { slide.current = -1; go('today'); return true; }
+    if (Date.now() - leaveAt.current < 2500) return false;
+    leaveAt.current = Date.now();
+    setToast(t('nav.backAgain'));
+    return true;
+  });
+  useEffect(() => {
+    if (!toast) return undefined;
+    const id = setTimeout(() => setToast(''), 2500);
+    return () => clearTimeout(id);
+  }, [toast]);
   const shared = { settings, setSettings, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, recipes, setRecipes, customers, setCustomers, cooler, setCooler, expenses, setExpenses, quotes, setQuotes, market, setMarket, plan, setPlan, notes, setNotes, addPlanting, addNote, goTo: go, theme };
 
   return (
@@ -135,10 +171,9 @@ function Shell({ settings, setSettings }) {
         </div>
       </header>
 
-      <main className="content">
-        {tab === 'today' && <Today {...shared} />}
+      <main className="content" ref={mainRef}>
+        {tab === 'today' && <Today {...shared} openPlan={sub?.plan ? sub : null} />}
         {tab === 'identify' && <Identify {...shared} />}
-        {tab === 'plan' && <Plan key={sub || 'plan'} initialView={sub} {...shared} />}
         {tab === 'shop' && <Shop key={sub || 'shop'} initialView={sub} {...shared} />}
         {tab === 'gallery' && <Gallery {...shared} />}
         {tab === 'notes' && <Notes {...shared} />}
@@ -151,6 +186,8 @@ function Shell({ settings, setSettings }) {
             setPlan={setPlan} setNotes={setNotes} theme={theme} goTo={go} />
         )}
       </main>
+
+      {toast && <div className="toast" role="status">{toast}</div>}
 
       <nav className="tabbar">
         {TABS.map(({ id, key, Icon }) => (

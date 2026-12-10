@@ -256,7 +256,7 @@ export default {
   "help.calendar.title": "Calendrier et recommandations",
   "help.calendar.steps": "La carte du haut montre la meilleure fleur à planter aujourd’hui et pourquoi.\nLes rappels listent ce qu’il faut semer ou couper bientôt ; touchez « Marquer semé » une fois fait.\nTouchez une date du mois pour voir les recommandations de ce jour.\nTouchez « Ajouter à mon plan » pour programmer la plantation.",
   "help.plan.title": "Plan de plantation",
-  "help.plan.steps": "Ajoutez une fleur, sa date de plantation et, si vous voulez, le nom de la planche.\nChaque plantation affiche sa date de première coupe ; mettez son statut à jour.\nOuvrez « Récoltes et ventes » pour noter tiges coupées, vendues et prix.\nVous y verrez les totaux du mois et vos fleurs les plus vendues.",
+  "help.plan.steps": "Ouvrez le calendrier et touchez une date. Tout ce que vous ajoutez est prévu pour ce jour.\nAjoutez une fleur, sa date de plantation et, si vous voulez, le nom de la planche.\nChaque plantation affiche sa date de première coupe ; mettez son statut à jour.\nOuvrez « Récoltes et ventes » pour noter tiges coupées, vendues et prix.\nVous y verrez les totaux du mois et vos fleurs les plus vendues.",
   "help.identify.title": "Identifier plantes et problèmes",
   "help.identify.steps": "Ajoutez d’abord une clé API Pl@ntNet gratuite dans les Réglages.\nPrenez ou choisissez une photo nette d’une fleur, d’une feuille ou de la zone atteinte.\nChoisissez plante ou maladie, puis touchez Identifier.\nVérifiez les meilleurs résultats et enregistrez-les dans vos notes ou votre plan.",
   "help.threats.title": "Adventices, maladies et ravageurs",
@@ -686,5 +686,11 @@ export default {
   "account.deleteWord": "SUPPRIMER",
   "account.deleteConfirm": "Action irréversible. Tapez {word} pour confirmer.",
   "account.deleteForever": "Supprimer définitivement",
-  "account.lastAdmin": "Vous êtes le seul administrateur. Nommez un autre administrateur avant de supprimer votre compte."
+  "account.lastAdmin": "Vous êtes le seul administrateur. Nommez un autre administrateur avant de supprimer votre compte.",
+  "plan.forDate": "Plan du {date}",
+  "plan.thisDay": "Ce jour ({n})",
+  "plan.allDays": "Tout ({n})",
+  "plan.dayEmpty": "Rien de prévu ce jour-là. Ajoutez une plantation ci-dessus.",
+  "nav.backAgain": "Appuyez encore sur retour pour quitter XFlora",
+  "photo.by": "Photo : {name}"
 };

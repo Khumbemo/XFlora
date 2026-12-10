@@ -24,6 +24,19 @@ import java.nio.charset.StandardCharsets;
 @CapacitorPlugin(name = "XFloraNative")
 public class XFloraNativePlugin extends Plugin {
 
+    /** Tells the app about a back press. Returns false when no screen is listening. */
+    boolean sendBack(String edge) {
+        if (!hasListeners("back")) return false;
+        notifyListeners("back", new JSObject().put("edge", edge));
+        return true;
+    }
+
+    @PluginMethod
+    public void leaveApp(PluginCall call) {
+        getActivity().moveTaskToBack(true);
+        call.resolve();
+    }
+
     /** Asks where to save, then writes { name, type, text }. Resolves { saved: boolean }. */
     @PluginMethod
     public void saveFile(PluginCall call) {

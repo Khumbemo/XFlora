@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Lightbulb, Plus, Check, ScanLine, ArrowRight, CalendarRange, Flower2 } from 'lucide-react';
-import { recommend, yearCalendar, fmtDate, toISODate, monthName } from '../lib/recommend.js';
+import { recommend, yearCalendar, addDays, fmtDate, parseDate, toISODate, monthName } from '../lib/recommend.js';
+import { byId } from '../data/flowers.js';
 import { useT } from '../i18n/index.jsx';
 import Reminders from './Reminders.jsx';
 import Weather from './Weather.jsx';
+import Plan from './Plan.jsx';
 import OrdersSoon from './OrdersSoon.jsx';
 
 function weekdayNames() {
@@ -16,13 +18,16 @@ function fmtWeekday(d) {
 
 function MonthGrid({ selected, onSelect, plan }) {
   const [view, setView] = useState(() => new Date(selected.getFullYear(), selected.getMonth(), 1));
+  const selMonth = toISODate(selected).slice(0, 7);
+  useEffect(() => { setView(new Date(selected.getFullYear(), selected.getMonth(), 1)); }, [selMonth]);
   const y = view.getFullYear();
   const m = view.getMonth();
   const offset = (new Date(y, m, 1).getDay() + 6) % 7;
   const days = new Date(y, m + 1, 0).getDate();
   const todayKey = toISODate(new Date());
   const selKey = toISODate(selected);
-  const planned = new Set(plan.map((p) => p.plantDate));
+  // A dot on every day something is planted or ready for its first cut.
+  const planned = new Set(plan.filter((p) => p.status !== 'done').flatMap((p) => [p.plantDate, byId[p.flowerId] && toISODate(addDays(p.plantDate, byId[p.flowerId].daysToBloom))]));
 
   const cells = [];
   for (let i = 0; i < offset; i++) cells.push(null);
@@ -48,7 +53,8 @@ function MonthGrid({ selected, onSelect, plan }) {
   );
 }
 
-export default function Today({ settings, setSettings, plan, setPlan, addPlanting, goTo, orders, customers }) {
+export default function Today({ openPlan, ...shared }) {
+  const { settings, setSettings, plan, setPlan, addPlanting, goTo, orders, customers } = shared;
   const t = useT();
   const [date, setDate] = useState(() => new Date());
   const [showYear, setShowYear] = useState(false);
@@ -61,6 +67,12 @@ export default function Today({ settings, setSettings, plan, setPlan, addPlantin
   const add = (id) => { addPlanting(id, dayKey); setAdded((a) => ({ ...a, [`${dayKey}:${id}`]: true })); };
 
   const top = rec.sowNow[0];
+
+  // Picking a day (or opening the plan from elsewhere) brings that day's plan into view.
+  const planRef = useRef(null);
+  const showPlan = () => setTimeout(() => planRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  const pick = (d) => { setDate(d); showPlan(); };
+  useEffect(() => { if (openPlan) showPlan(); }, [openPlan]);
 
   return (
     <div className="stack">
@@ -90,11 +102,11 @@ export default function Today({ settings, setSettings, plan, setPlan, addPlantin
         )}
       </div>
 
-      <Weather settings={settings} goTo={goTo} />
-      <OrdersSoon orders={orders} customers={customers} goTo={goTo} settings={settings} />
-      <Reminders plan={plan} setPlan={setPlan} settings={settings} setSettings={setSettings} />
+      <MonthGrid selected={date} onSelect={pick} plan={plan} />
 
-      <MonthGrid selected={date} onSelect={setDate} plan={plan} />
+      <section ref={planRef} className="stack day-plan">
+        <Plan {...shared} date={dayKey} onDate={(iso) => setDate(parseDate(iso))} openView={openPlan} />
+      </section>
 
       {rec.sowNow.length > 1 && (
         <section>
@@ -116,6 +128,10 @@ export default function Today({ settings, setSettings, plan, setPlan, addPlantin
           </div>
         </section>
       )}
+
+      <Weather settings={settings} goTo={goTo} />
+      <OrdersSoon orders={orders} customers={customers} goTo={goTo} settings={settings} />
+      <Reminders plan={plan} setPlan={setPlan} settings={settings} setSettings={setSettings} />
 
       <section>
         <h3>{t('today.inSeason')}</h3>

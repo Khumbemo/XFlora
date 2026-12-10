@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Search, ChevronDown, Scissors, Droplets, Snowflake, Sprout, Lightbulb, CalendarClock, Heart, Palette } from 'lucide-react';
 import { FLOWERS_AZ } from '../data/flowers.js';
 import { CARE } from '../data/care.js';
+import GuidePhoto from './GuidePhoto.jsx';
 import { useT } from '../i18n/index.jsx';
 import { COLOUR_GROUPS, inColourGroup } from '../lib/shop.js';
 import { catalogMonth, monthName } from '../lib/recommend.js';
@@ -66,12 +67,13 @@ export default function Care({ switcher, settings }) {
         </div>
         <p className="muted small">{t('colour.count', { n: shown.length })}</p>
       </div>
-      <div className="list">
+      <div className="list guide-list">
         {shown.map((f) => {
           const c = CARE[f.id];
           const isOpen = open === f.id;
           return (
             <div key={f.id} className="card">
+              <GuidePhoto id={f.id} name={f.name} credit={isOpen} />
               <button className="threat-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : f.id)}>
                 <span className="grow">
                   <strong>{f.name}</strong> <span className="badge">{f.type}</span>

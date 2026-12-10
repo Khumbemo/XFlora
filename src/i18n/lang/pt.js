@@ -256,7 +256,7 @@ export default {
   "help.calendar.title": "Calendário e recomendações",
   "help.calendar.steps": "O cartão do topo mostra a melhor flor para plantar hoje e por quê.\nOs lembretes mostram o que semear ou cortar em breve; toque em “Marcar semeado” ao concluir.\nToque em uma data do mês para ver as recomendações daquele dia.\nToque em “Adicionar ao meu plano” para agendar o plantio.",
   "help.plan.title": "Plano de plantio",
-  "help.plan.steps": "Adicione uma flor, a data e, se quiser, o nome do canteiro.\nCada plantio mostra a data do primeiro corte; atualize o status conforme cresce.\nAbra “Colheita e vendas” para registrar hastes cortadas, vendidas e o preço.\nLá você vê os totais do mês e as flores que mais vendem.",
+  "help.plan.steps": "Abra o calendário e toque numa data. Tudo o que adicionar fica planejado para esse dia.\nAdicione uma flor, a data e, se quiser, o nome do canteiro.\nCada plantio mostra a data do primeiro corte; atualize o status conforme cresce.\nAbra “Colheita e vendas” para registrar hastes cortadas, vendidas e o preço.\nLá você vê os totais do mês e as flores que mais vendem.",
   "help.identify.title": "Identificar plantas e problemas",
   "help.identify.steps": "Primeiro adicione em Configurações uma chave API grátis do Pl@ntNet.\nTire ou escolha uma foto nítida da flor, folha ou área afetada.\nEscolha planta ou doença e toque em Identificar.\nConfira os melhores resultados e salve nas notas ou no plano.",
   "help.threats.title": "Ervas daninhas, doenças e pragas",
@@ -686,5 +686,11 @@ export default {
   "account.deleteWord": "EXCLUIR",
   "account.deleteConfirm": "Não pode ser desfeito. Digite {word} para confirmar.",
   "account.deleteForever": "Excluir para sempre",
-  "account.lastAdmin": "Você é o único administrador. Torne outra conta administradora antes de excluir a sua."
+  "account.lastAdmin": "Você é o único administrador. Torne outra conta administradora antes de excluir a sua.",
+  "plan.forDate": "Plano para {date}",
+  "plan.thisDay": "Este dia ({n})",
+  "plan.allDays": "Todos ({n})",
+  "plan.dayEmpty": "Nada planejado para este dia. Adicione um plantio acima.",
+  "nav.backAgain": "Pressione voltar de novo para sair do XFlora",
+  "photo.by": "Foto: {name}"
 };

@@ -256,7 +256,7 @@ export default {
   "help.calendar.title": "Kalender & Empfehlungen",
   "help.calendar.steps": "Die oberste Karte zeigt die beste Blume für heute und warum.\nErinnerungen zeigen, was bald gesät oder geschnitten wird; tippen Sie danach auf „Als gesät markieren“.\nTippen Sie auf ein Datum, um die Empfehlungen für diesen Tag zu sehen.\nTippen Sie auf „Zu meinem Plan“, um die Pflanzung einzuplanen.",
   "help.plan.title": "Pflanzplan",
-  "help.plan.steps": "Fügen Sie eine Blume, das Pflanzdatum und optional einen Beetnamen hinzu.\nJede Pflanzung zeigt den ersten Schnitttermin; aktualisieren Sie den Status beim Wachsen.\nUnter „Ernte & Verkauf“ tragen Sie geschnittene und verkaufte Stiele samt Preis ein.\nDort sehen Sie Monatssummen und Ihre bestverkauften Blumen.",
+  "help.plan.steps": "Öffne den Kalender und tippe auf ein Datum. Alles, was du hinzufügst, wird für diesen Tag geplant.\nFügen Sie eine Blume, das Pflanzdatum und optional einen Beetnamen hinzu.\nJede Pflanzung zeigt den ersten Schnitttermin; aktualisieren Sie den Status beim Wachsen.\nUnter „Ernte & Verkauf“ tragen Sie geschnittene und verkaufte Stiele samt Preis ein.\nDort sehen Sie Monatssummen und Ihre bestverkauften Blumen.",
   "help.identify.title": "Pflanzen & Probleme bestimmen",
   "help.identify.steps": "Fügen Sie zuerst in den Einstellungen einen kostenlosen Pl@ntNet-API-Schlüssel hinzu.\nMachen oder wählen Sie ein scharfes Foto von Blüte, Blatt oder befallener Stelle.\nWählen Sie Pflanze oder Krankheit und tippen Sie auf Bestimmen.\nPrüfen Sie die besten Treffer und speichern Sie sie in Notizen oder Plan.",
   "help.threats.title": "Unkraut, Krankheiten & Schädlinge",
@@ -686,5 +686,11 @@ export default {
   "account.deleteWord": "LÖSCHEN",
   "account.deleteConfirm": "Das kann nicht rückgängig gemacht werden. Gib {word} ein, um zu bestätigen.",
   "account.deleteForever": "Endgültig löschen",
-  "account.lastAdmin": "Du bist der einzige Admin. Mache vor dem Löschen ein anderes Konto zum Admin."
+  "account.lastAdmin": "Du bist der einzige Admin. Mache vor dem Löschen ein anderes Konto zum Admin.",
+  "plan.forDate": "Plan für {date}",
+  "plan.thisDay": "Dieser Tag ({n})",
+  "plan.allDays": "Alle ({n})",
+  "plan.dayEmpty": "Für diesen Tag ist noch nichts geplant. Füge oben eine Pflanzung hinzu.",
+  "nav.backAgain": "Zum Beenden von XFlora noch einmal zurück drücken",
+  "photo.by": "Foto: {name}"
 };

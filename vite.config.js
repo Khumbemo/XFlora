@@ -62,6 +62,11 @@ export default defineConfig({
             options: { cacheName: 'xflora-wallpapers', expiration: { maxEntries: 10 } },
           },
           {
+            urlPattern: ({ url }) => url.pathname.startsWith('/guide/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'xflora-guide', expiration: { maxEntries: 120 } },
+          },
+          {
             urlPattern: ({ request }) => request.destination === 'font',
             handler: 'CacheFirst',
             options: { cacheName: 'xflora-fonts', expiration: { maxEntries: 40 } },

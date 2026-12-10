@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase.js';
 import { listPosts, deletePost, listReports, dismissReports } from '../lib/gallery.js';
 import { useAuth } from '../lib/auth.jsx';
 import { fmtDate } from '../lib/recommend.js';
+import { useBack } from '../lib/swipe.js';
 import { useT } from '../i18n/index.jsx';
 
 export default function AdminPanel({ onExit, onBack }) {
@@ -56,6 +57,7 @@ export default function AdminPanel({ onExit, onBack }) {
     setBusyId(null);
   }
 
+  useBack(() => { onBack(); return true; });
   async function signOut() { await auth.signOut(); onExit(); }
 
   const likes = posts.reduce((s, p) => s + (p.likes || 0), 0);

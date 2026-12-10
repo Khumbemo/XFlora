@@ -256,7 +256,7 @@ export default {
   "help.calendar.title": "Calendario e consigli",
   "help.calendar.steps": "La scheda in alto mostra il fiore migliore da piantare oggi e perché.\nI promemoria elencano cosa seminare o tagliare a breve; tocca “Segna seminato” quando hai fatto.\nTocca una data del mese per vedere i consigli di quel giorno.\nTocca “Aggiungi al piano” per programmare la piantagione.",
   "help.plan.title": "Piano di piantagione",
-  "help.plan.steps": "Aggiungi un fiore, la data e, se vuoi, il nome dell’aiuola.\nOgni piantagione mostra la data del primo taglio; aggiorna lo stato mentre cresce.\nApri “Raccolta e vendite” per registrare steli tagliati, venduti e prezzo.\nLì trovi i totali del mese e i fiori più venduti.",
+  "help.plan.steps": "Apri il calendario e tocca una data. Tutto ciò che aggiungi viene pianificato per quel giorno.\nAggiungi un fiore, la data e, se vuoi, il nome dell’aiuola.\nOgni piantagione mostra la data del primo taglio; aggiorna lo stato mentre cresce.\nApri “Raccolta e vendite” per registrare steli tagliati, venduti e prezzo.\nLì trovi i totali del mese e i fiori più venduti.",
   "help.identify.title": "Riconosci piante e problemi",
   "help.identify.steps": "Aggiungi prima una chiave API Pl@ntNet gratuita nelle Impostazioni.\nScatta o scegli una foto nitida di fiore, foglia o zona colpita.\nScegli pianta o malattia, poi tocca Riconosci.\nControlla i risultati migliori e salvali nelle note o nel piano.",
   "help.threats.title": "Infestanti, malattie e parassiti",
@@ -686,5 +686,11 @@ export default {
   "account.deleteWord": "ELIMINA",
   "account.deleteConfirm": "Non si può annullare. Scrivi {word} per confermare.",
   "account.deleteForever": "Elimina per sempre",
-  "account.lastAdmin": "Sei l’unico amministratore. Nomina un altro amministratore prima di eliminare il tuo account."
+  "account.lastAdmin": "Sei l’unico amministratore. Nomina un altro amministratore prima di eliminare il tuo account.",
+  "plan.forDate": "Piano del {date}",
+  "plan.thisDay": "Questo giorno ({n})",
+  "plan.allDays": "Tutti ({n})",
+  "plan.dayEmpty": "Niente in programma per questo giorno. Aggiungi una semina qui sopra.",
+  "nav.backAgain": "Premi ancora indietro per uscire da XFlora",
+  "photo.by": "Foto: {name}"
 };

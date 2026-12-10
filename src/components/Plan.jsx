@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2, ArrowRight, Sprout, Scissors, LayoutGrid, Package, TriangleAlert, TrendingUp, Info } from 'lucide-react';
 import Harvest from './Harvest.jsx';
 import Beds from './Beds.jsx';
@@ -20,10 +20,14 @@ const VIEWS = [
   { id: 'harvest', key: 'h.tabHarvest', Icon: Scissors },
 ];
 
-export default function Plan({ settings, plan, setPlan, addPlanting, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, recipes, setRecipes, expenses = [], initialView }) {
+// The plan for one calendar day: `date` is the selected day, onDate changes it.
+export default function Plan({ date, onDate, openView, settings, plan, setPlan, addPlanting, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, recipes, setRecipes, expenses = [] }) {
   const [careOpen, setCareOpen] = useState(null);
   const t = useT();
-  const [view, setView] = useState(VIEWS.some((v) => v.id === initialView) ? initialView : 'plantings');
+  const [view, setView] = useState('plantings');
+  const [scope, setScope] = useState('day');
+  useEffect(() => { if (VIEWS.some((v) => v.id === openView?.plan)) { setView(openView.plan); setScope('all'); } }, [openView]);
+  useEffect(() => { setScope('day'); setAddedMsg(''); }, [date]);
   const [qty, setQty] = useState('');
   const [repeat, setRepeat] = useState('1');
   const [every, setEvery] = useState('2');
@@ -31,7 +35,6 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
   const bedList = useMemo(() => bedNames(beds, plan), [beds, plan]);
   const short = useMemo(() => new Set(stockStatus(stock, plan).filter((r) => r.short).map((r) => r.flowerId)), [stock, plan]);
   const [flowerId, setFlowerId] = useState(FLOWERS[0].id);
-  const [date, setDate] = useState(toISODate(new Date()));
   const [bed, setBed] = useState('');
   const [showDone, setShowDone] = useState(false);
 
@@ -42,17 +45,15 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
   const update = (id, patch) => setPlan((p) => p.map((x) => (x.id === id ? { ...x, ...patch } : x)));
   const remove = (id) => setPlan((p) => p.filter((x) => x.id !== id));
 
-  const items = plan
-    .filter((p) => showDone || p.status !== 'done')
+  const firstCut = (p) => toISODate(addDays(p.plantDate, byId[p.flowerId].daysToBloom));
+  const listed = plan.filter((p) => byId[p.flowerId] && (showDone || p.status !== 'done'));
+  const ofDay = listed.filter((p) => p.plantDate === date || firstCut(p) === date);
+  const items = (scope === 'day' ? ofDay : [...listed])
     .sort((a, b) => a.plantDate.localeCompare(b.plantDate));
 
   return (
-    <div className="stack">
-      <div className="hero-band slim">
-        <div className="eyebrow">{t('plan.eyebrow')}</div>
-        <h1>{t('plan.title')}</h1>
-        <p>{t('plan.sub')}</p>
-      </div>
+    <>
+      <h2 className="day-title strong-on-photo">{t('plan.forDate', { date: fmtDate(date) })}</h2>
 
       <div className="seg scroll no-print" role="tablist">
         {VIEWS.map(({ id, key, Icon }) => (
@@ -60,8 +61,8 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
         ))}
       </div>
 
-      {view === 'harvest' && <Harvest plan={plan} harvests={harvests} setHarvests={setHarvests} settings={settings} expenses={expenses} />}
-      {view === 'beds' && <Beds beds={beds} setBeds={setBeds} plan={plan} setPlan={setPlan} settings={settings} addPlanting={addPlanting} />}
+      {view === 'harvest' && <Harvest date={date} plan={plan} harvests={harvests} setHarvests={setHarvests} settings={settings} expenses={expenses} />}
+      {view === 'beds' && <Beds date={date} beds={beds} setBeds={setBeds} plan={plan} setPlan={setPlan} settings={settings} addPlanting={addPlanting} />}
       {view === 'stock' && <Stock stock={stock} setStock={setStock} plan={plan} />}
       {view === 'forecast' && <Forecast plan={plan} settings={settings} orders={orders} recipes={recipes} />}
 
@@ -76,7 +77,7 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
             </select>
           </label>
           <label>{t('plan.date')}
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <input type="date" value={date} onChange={(e) => e.target.value && onDate(e.target.value)} />
           </label>
           <label>{t('plan.bed')}
             <input value={bed} list="bed-names" placeholder={t('plan.bedPh')} onChange={(e) => setBed(e.target.value)} />
@@ -108,13 +109,16 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
         {addedMsg && <p className="small ok-text">{addedMsg}</p>}
       </div>
 
-      <div className="row">
-        <h3 className="grow">{t('plan.mine', { n: plan.filter((p) => p.status !== 'done').length })}</h3>
+      <div className="row gap wrap">
+        <div className="seg grow">
+          <button className={scope === 'day' ? 'on' : ''} onClick={() => setScope('day')}>{t('plan.thisDay', { n: ofDay.length })}</button>
+          <button className={scope === 'all' ? 'on' : ''} onClick={() => setScope('all')}>{t('plan.allDays', { n: listed.length })}</button>
+        </div>
         <label className="small check"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> {t('plan.showDone')}</label>
       </div>
 
       {items.length === 0 && (
-        <div className="empty-state"><Sprout size={36} strokeWidth={1.5} /><p>{t('plan.empty')}</p></div>
+        <div className="empty-state"><Sprout size={36} strokeWidth={1.5} /><p>{t(scope === 'day' ? 'plan.dayEmpty' : 'plan.empty')}</p></div>
       )}
 
       <div className="list">
@@ -162,6 +166,6 @@ export default function Plan({ settings, plan, setPlan, addPlanting, harvests, s
         })}
       </div>
       </>)}
-    </div>
+    </>
   );
 }

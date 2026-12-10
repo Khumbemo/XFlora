@@ -256,7 +256,7 @@ export default {
   "help.calendar.title": "달력과 추천",
   "help.calendar.steps": "맨 위 카드에 오늘 심기 가장 좋은 꽃과 이유가 표시됩니다.\n알림에는 곧 파종하거나 수확할 꽃이 나옵니다. 마치면 “파종 완료”를 누르세요.\n달력의 날짜를 누르면 그날의 추천을 볼 수 있습니다.\n“내 계획에 추가”를 눌러 심기를 예약하세요.",
   "help.plan.title": "심기 계획",
-  "help.plan.steps": "꽃, 심는 날짜, 원하면 화단 이름을 추가하세요.\n각 항목에 첫 수확일이 표시됩니다. 자라는 대로 상태를 바꾸세요.\n“수확 및 판매”에서 수확·판매한 줄기 수와 가격을 기록하세요.\n월별 합계와 가장 잘 팔리는 꽃도 거기서 볼 수 있습니다.",
+  "help.plan.steps": "캘린더를 열고 날짜를 누르세요. 추가하는 항목은 모두 그 날짜로 계획됩니다.\n꽃, 심는 날짜, 원하면 화단 이름을 추가하세요.\n각 항목에 첫 수확일이 표시됩니다. 자라는 대로 상태를 바꾸세요.\n“수확 및 판매”에서 수확·판매한 줄기 수와 가격을 기록하세요.\n월별 합계와 가장 잘 팔리는 꽃도 거기서 볼 수 있습니다.",
   "help.identify.title": "식물과 문제 판별",
   "help.identify.steps": "먼저 설정에서 무료 Pl@ntNet API 키를 추가하세요.\n꽃, 잎, 문제가 있는 부분을 선명하게 찍거나 고르세요.\n식물 또는 병해를 고른 뒤 판별을 누르세요.\n상위 결과를 확인하고 메모나 계획에 저장하세요.",
   "help.threats.title": "잡초, 병해, 해충",
@@ -686,5 +686,11 @@ export default {
   "account.deleteWord": "삭제",
   "account.deleteConfirm": "되돌릴 수 없습니다. 확인하려면 {word}을(를) 입력하세요.",
   "account.deleteForever": "영구 삭제",
-  "account.lastAdmin": "유일한 관리자입니다. 계정을 삭제하기 전에 다른 계정을 관리자로 지정하세요."
+  "account.lastAdmin": "유일한 관리자입니다. 계정을 삭제하기 전에 다른 계정을 관리자로 지정하세요.",
+  "plan.forDate": "{date} 계획",
+  "plan.thisDay": "이 날 ({n})",
+  "plan.allDays": "전체 ({n})",
+  "plan.dayEmpty": "이 날의 계획이 없습니다. 위에서 심기를 추가하세요.",
+  "nav.backAgain": "한 번 더 누르면 XFlora가 종료됩니다",
+  "photo.by": "사진: {name}"
 };

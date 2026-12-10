@@ -6,7 +6,7 @@ import { uid } from '../lib/store.js';
 import { useT } from '../i18n/index.jsx';
 
 // Bed map: every bed, what is in it, when it frees up and what goes in next.
-export default function Beds({ beds, setBeds, plan, setPlan, settings, addPlanting }) {
+export default function Beds({ date, beds, setBeds, plan, setPlan, settings, addPlanting }) {
   const t = useT();
   const [name, setName] = useState('');
   const [size, setSize] = useState('');
@@ -64,7 +64,7 @@ export default function Beds({ beds, setBeds, plan, setPlan, settings, addPlanti
                   <div className="chips">
                     {r.next.slice(0, 3).map((f) => (
                       <button key={f.id} className="chip green" title={t('plan.planNext', { name: f.name })}
-                        onClick={() => addPlanting(f.id, toISODate(r.free ? new Date() : r.freeOn), r.name)}>
+                        onClick={() => addPlanting(f.id, r.free || date > toISODate(r.freeOn) ? date : toISODate(r.freeOn), r.name)}>
                         <ArrowRight size={13} /> {f.name}
                       </button>
                     ))}

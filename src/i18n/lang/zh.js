@@ -256,7 +256,7 @@ export default {
   "help.calendar.title": "日历与推荐",
   "help.calendar.steps": "顶部卡片显示今天最适合种植的花及原因。\n“提醒”列出近期要播种或开始采切的花；完成后点按“标记已播种”。\n点按月份中的任意日期，查看当天的推荐。\n点按“加入我的计划”安排种植。",
   "help.plan.title": "种植计划",
-  "help.plan.steps": "添加花卉、种植日期，并可填写花床名称。\n每项种植都会显示首次采切日期；随生长更新状态。\n打开“采收与销售”，记录采切枝数、售出枝数和价格。\n在那里查看每月合计和最畅销的花。",
+  "help.plan.steps": "打开日历并点选日期，添加的内容都会安排在那一天。\n添加花卉、种植日期，并可填写花床名称。\n每项种植都会显示首次采切日期；随生长更新状态。\n打开“采收与销售”，记录采切枝数、售出枝数和价格。\n在那里查看每月合计和最畅销的花。",
   "help.identify.title": "识别植物与问题",
   "help.identify.steps": "先在设置中添加免费的 Pl@ntNet API 密钥。\n拍摄或选择一张清晰的花、叶或患处照片。\n选择植物或病害，然后点按识别。\n查看最匹配的结果，并保存到笔记或计划。",
   "help.threats.title": "杂草、病害与虫害",
@@ -686,5 +686,11 @@ export default {
   "account.deleteWord": "删除",
   "account.deleteConfirm": "此操作无法撤销。输入 {word} 以确认。",
   "account.deleteForever": "永久删除",
-  "account.lastAdmin": "你是唯一的管理员。删除账号前请先将另一个账号设为管理员。"
+  "account.lastAdmin": "你是唯一的管理员。删除账号前请先将另一个账号设为管理员。",
+  "plan.forDate": "{date} 的计划",
+  "plan.thisDay": "当天（{n}）",
+  "plan.allDays": "全部（{n}）",
+  "plan.dayEmpty": "这一天还没有计划。请在上方添加种植。",
+  "nav.backAgain": "再按一次返回键退出 XFlora",
+  "photo.by": "照片：{name}"
 };

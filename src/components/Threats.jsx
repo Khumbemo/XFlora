@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Search, ScanLine, ChevronDown } from 'lucide-react';
 import { THREATS } from '../data/threats.js';
+import GuidePhoto from './GuidePhoto.jsx';
 import { useT } from '../i18n/index.jsx';
 
 const KINDS = [
@@ -41,17 +42,18 @@ export default function Threats({ goTo, switcher }) {
         <button className="btn ghost" onClick={() => goTo('identify')}><ScanLine size={18} /> {t('nav.identify')}</button>
       </div>
       {t('threats.note') !== '' && <p className="muted small">{t('threats.note')}</p>}
-      <div className="list">
+      <div className="list guide-list">
         {shown.map((x) => (
-          <button key={x.id} className={`card threat-card sev-${x.severity}`} onClick={() => setOpen(open === x.id ? null : x.id)}>
-            <div className="row">
-              <div className="grow">
+          <div key={x.id} className={`card threat-card sev-${x.severity}`}>
+            <GuidePhoto id={x.id} name={x.name} credit={open === x.id} />
+            <button className="threat-head" aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)}>
+              <span className="grow">
                 <strong>{x.name}</strong> <span className="badge">{t(`kind.${x.kind}`)}</span>
-                <div className="muted small"><i>{x.latin}</i></div>
-              </div>
+                <span className="muted small block"><i>{x.latin}</i></span>
+              </span>
               <span className={`sev sev-${x.severity}`}>{t(`sev.${x.severity}`)}</span>
               <ChevronDown size={18} className={`chev ${open === x.id ? 'up' : ''}`} />
-            </div>
+            </button>
             <div className="small"><b>{t('threats.signs')}:</b> {x.signs}</div>
             {open === x.id && (
               <>
@@ -59,7 +61,7 @@ export default function Threats({ goTo, switcher }) {
                 <div className="small"><b>{t('threats.control')}:</b> {x.control}</div>
               </>
             )}
-          </button>
+          </div>
         ))}
       </div>
     </div>
