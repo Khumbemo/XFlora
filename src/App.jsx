@@ -1,23 +1,34 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useLayoutEffect, useRef, useState } from 'react';
 import { CalendarDays, ScanLine, Images, BookOpen, Store, Settings as SettingsIcon, CircleHelp } from 'lucide-react';
 import { useStored, uid } from './lib/store.js';
 import { toISODate } from './lib/recommend.js';
 import { resolveTheme } from './data/themes.js';
 import { I18nProvider, useT } from './i18n/index.jsx';
 import Today from './components/Today.jsx';
-import Identify from './components/Identify.jsx';
-import Gallery from './components/Gallery.jsx';
-import Guide from './components/Guide.jsx';
-import Shop from './components/Shop.jsx';
-import Settings from './components/Settings.jsx';
-import Help from './components/Help.jsx';
 import Logo from './components/Logo.jsx';
 import Splash from './components/Splash.jsx';
 import AuthScreen, { NewPasswordScreen } from './components/AuthScreen.jsx';
-import AdminPanel from './components/AdminPanel.jsx';
 import { AuthProvider, useAuth } from './lib/auth.jsx';
 import { notifyDue } from './lib/reminders.js';
 import { useSwipe, useBack } from './lib/swipe.js';
+
+// These screens are separate files, so the app opens sooner; they load quietly once it is open.
+const screens = {
+  Identify: () => import('./components/Identify.jsx'),
+  Gallery: () => import('./components/Gallery.jsx'),
+  Guide: () => import('./components/Guide.jsx'),
+  Shop: () => import('./components/Shop.jsx'),
+  Settings: () => import('./components/Settings.jsx'),
+  Help: () => import('./components/Help.jsx'),
+  AdminPanel: () => import('./components/AdminPanel.jsx'),
+};
+const Identify = lazy(screens.Identify);
+const Gallery = lazy(screens.Gallery);
+const Guide = lazy(screens.Guide);
+const Shop = lazy(screens.Shop);
+const Settings = lazy(screens.Settings);
+const Help = lazy(screens.Help);
+const AdminPanel = lazy(screens.AdminPanel);
 
 const TABS = [
   { id: 'today', key: 'nav.calendar', Icon: CalendarDays },
@@ -75,7 +86,7 @@ function Gate({ settings, setSettings }) {
 
   return (
     <div style={adminMode ? themeStyle : undefined}>
-      {screen}
+      <Suspense fallback={null}>{screen}</Suspense>
       {splash && <Splash onReady={showApp} onDone={endSplash} />}
     </div>
   );
@@ -97,7 +108,14 @@ function Shell({ settings, setSettings }) {
   const [expenses, setExpenses] = useStored('expenses', []);
   const [quotes, setQuotes] = useStored('quotes', []);
   const [market, setMarket] = useStored('market', null);
-  const theme = resolveTheme(settings.theme, settings.hemisphere, settings.customWallpaper);
+  const theme = useMemo(() => resolveTheme(settings.theme, settings.hemisphere, settings.customWallpaper), [settings.theme, settings.hemisphere, settings.customWallpaper]);
+
+  useEffect(() => {
+    const load = () => Object.values(screens).forEach((get) => get().catch(() => {}));
+    if (!window.requestIdleCallback) { const id = setTimeout(load, 1500); return () => clearTimeout(id); }
+    const id = window.requestIdleCallback(load, { timeout: 3000 });
+    return () => window.cancelIdleCallback(id);
+  }, []);
 
   const addPlanting = (flowerId, plantDate = toISODate(new Date()), bed = '', qty = 0) =>
     setPlan((p) => [...p, { id: uid(), flowerId, plantDate, bed, qty, notes: '', status: 'planned' }]);
@@ -173,6 +191,7 @@ function Shell({ settings, setSettings }) {
       </header>
 
       <main className="content" ref={mainRef}>
+        <Suspense fallback={null}>
         {tab === 'today' && <Today {...shared} openPlan={sub?.plan ? sub : null} />}
         {tab === 'identify' && <Identify {...shared} />}
         {tab === 'shop' && <Shop key={sub || 'shop'} initialView={sub} {...shared} />}
@@ -185,6 +204,7 @@ function Shell({ settings, setSettings }) {
             customers={customers} setCustomers={setCustomers} cooler={cooler} setCooler={setCooler} expenses={expenses} setExpenses={setExpenses} quotes={quotes} setQuotes={setQuotes}
             setPlan={setPlan} setNotes={setNotes} theme={theme} goTo={go} />
         )}
+        </Suspense>
       </main>
 
       {toast && <div className="toast" role="status">{toast}</div>}

@@ -3,23 +3,28 @@ import { catalogMonth } from '../lib/recommend.js';
 // Each theme sets the accent colours and the hero wallpaper.
 export const THEMES = {
   forest: {
-    wallpaper: '/wallpapers/forest.jpg',
+    wallpaper: '/wallpapers/forest.webp',
+    small: '/wallpapers/small/forest.webp',
     vars: { '--logo-tile': '#e2f0d3', '--lime': '#8cb43a', '--lime-dark': '#6f9426', '--lime-soft': '#eef5dd', '--ink': '#1d1f1a', '--bg': '#f4f5f0' },
   },
   spring: {
-    wallpaper: '/wallpapers/spring.jpg',
+    wallpaper: '/wallpapers/spring.webp',
+    small: '/wallpapers/small/spring.webp',
     vars: { '--logo-tile': '#fde4ea', '--lime': '#d9637e', '--lime-dark': '#b4465f', '--lime-soft': '#fbe8ed', '--ink': '#2a2226', '--bg': '#faf5f6' },
   },
   summer: {
-    wallpaper: '/wallpapers/summer.jpg',
+    wallpaper: '/wallpapers/summer.webp',
+    small: '/wallpapers/small/summer.webp',
     vars: { '--logo-tile': '#fff0c4', '--lime': '#e0a526', '--lime-dark': '#a97810', '--lime-soft': '#fdf3da', '--ink': '#22201a', '--bg': '#faf7ef' },
   },
   autumn: {
-    wallpaper: '/wallpapers/autumn.jpg',
+    wallpaper: '/wallpapers/autumn.webp',
+    small: '/wallpapers/small/autumn.webp',
     vars: { '--logo-tile': '#fde0cc', '--lime': '#d06a2c', '--lime-dark': '#a24d18', '--lime-soft': '#fbeadf', '--ink': '#241b16', '--bg': '#f8f3ee' },
   },
   winter: {
-    wallpaper: '/wallpapers/winter.jpg',
+    wallpaper: '/wallpapers/winter.webp',
+    small: '/wallpapers/small/winter.webp',
     vars: { '--logo-tile': '#deedf9', '--lime': '#4f8fb8', '--lime-dark': '#336d93', '--lime-soft': '#e4f0f7', '--ink': '#1a2029', '--bg': '#f2f5f8' },
   },
 };

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Check, ArrowRight, CalendarRange, Flower2 } from 'lucide-react';
 import { recommend, yearCalendar, addDays, fmtDate, parseDate, toISODate, monthName } from '../lib/recommend.js';
 import { byId } from '../data/flowers.js';
@@ -16,7 +16,7 @@ function fmtWeekday(d) {
   return d.toLocaleDateString(document.documentElement.lang || undefined, { weekday: 'narrow' });
 }
 
-function MonthGrid({ selected, onSelect, plan, notes }) {
+const MonthGrid = memo(function MonthGrid({ selected, onSelect, plan, notes }) {
   const [view, setView] = useState(() => new Date(selected.getFullYear(), selected.getMonth(), 1));
   const selMonth = toISODate(selected).slice(0, 7);
   useEffect(() => { setView(new Date(selected.getFullYear(), selected.getMonth(), 1)); }, [selMonth]);
@@ -27,8 +27,8 @@ function MonthGrid({ selected, onSelect, plan, notes }) {
   const todayKey = toISODate(new Date());
   const selKey = toISODate(selected);
   // A dot on every day something is planted or ready for its first cut.
-  const planned = new Set(plan.filter((p) => p.status !== 'done').flatMap((p) => [p.plantDate, byId[p.flowerId] && toISODate(addDays(p.plantDate, byId[p.flowerId].daysToBloom))]));
-  const noted = new Set(notes.map((n) => toISODate(new Date(n.date))));
+  const planned = useMemo(() => new Set(plan.filter((p) => p.status !== 'done').flatMap((p) => [p.plantDate, byId[p.flowerId] && toISODate(addDays(p.plantDate, byId[p.flowerId].daysToBloom))])), [plan]);
+  const noted = useMemo(() => new Set(notes.map((n) => toISODate(new Date(n.date)))), [notes]);
 
   const cells = [];
   for (let i = 0; i < offset; i++) cells.push(null);
@@ -52,7 +52,7 @@ function MonthGrid({ selected, onSelect, plan, notes }) {
       </div>
     </div>
   );
-}
+});
 
 export default function Today({ openPlan, ...shared }) {
   const { settings, setSettings, plan, setPlan, addPlanting, goTo, orders, customers } = shared;
@@ -62,7 +62,7 @@ export default function Today({ openPlan, ...shared }) {
   const [showYear, setShowYear] = useState(false);
   const [added, setAdded] = useState({});
   const rec = useMemo(() => recommend(date, settings.hemisphere, plan), [date, settings.hemisphere, plan]);
-  const year = useMemo(() => yearCalendar(settings.hemisphere), [settings.hemisphere]);
+  const year = useMemo(() => (showYear ? yearCalendar(settings.hemisphere) : []), [settings.hemisphere, showYear]);
   const dayKey = toISODate(date);
   const isAdded = (id) => Boolean(added[`${dayKey}:${id}`]);
   const add = (id) => { addPlanting(id, dayKey); setAdded((a) => ({ ...a, [`${dayKey}:${id}`]: true })); };
@@ -72,7 +72,7 @@ export default function Today({ openPlan, ...shared }) {
   // Picking a day (or opening the plan from elsewhere) brings that day's plan into view.
   const planRef = useRef(null);
   const showPlan = () => setTimeout(() => planRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-  const pick = (d) => { setDate(d); showPlan(); };
+  const pick = useCallback((d) => { setDate(d); showPlan(); }, []);
   useEffect(() => { if (openPlan) showPlan(); }, [openPlan]);
 
   return (

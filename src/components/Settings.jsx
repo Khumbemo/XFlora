@@ -192,7 +192,7 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
               const wp = THEMES[id];
               return (
                 <button key={id} className={`theme-tile ${selected ? 'on' : ''}`}
-                  style={{ backgroundImage: `url(${wp.wallpaper})` }}
+                  style={{ backgroundImage: `url(${wp.small})` }}
                   onClick={() => set({ theme: id })} aria-pressed={selected}>
                   <span className="swatch" style={{ background: wp.vars['--lime'] }} />
                   <span className="name">{t(`theme.${id}`)}</span>

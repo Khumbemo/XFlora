@@ -1,22 +1,46 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+// Writes wait a moment so fast typing does not save on every letter. They are written at once
+// when the app is hidden or closed, so nothing is lost.
+const pending = new Map();
+const NOT_LOADED = {};
+let timer;
+function flush() {
+  clearTimeout(timer);
+  timer = undefined;
+  for (const [k, v] of pending) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch (e) {
+      console.warn('XFlora: could not save', k, e);
+    }
+  }
+  pending.clear();
+}
+window.addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
 // State that persists in localStorage under "xflora:<key>".
 export function useStored(key, initial) {
   const storageKey = `xflora:${key}`;
+  const loaded = useRef(NOT_LOADED);
   const [value, setValue] = useState(() => {
+    if (pending.has(storageKey)) return pending.get(storageKey);
     try {
       const raw = localStorage.getItem(storageKey);
-      return raw ? JSON.parse(raw) : initial;
+      if (!raw) return initial;
+      loaded.current = JSON.parse(raw);
+      return loaded.current;
     } catch {
       return initial;
     }
   });
   useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(value));
-    } catch (e) {
-      console.warn('XFlora: could not save', key, e);
-    }
+    // Nothing to write when the value is exactly what was read from storage.
+    if (value === loaded.current) return;
+    loaded.current = NOT_LOADED;
+    pending.set(storageKey, value);
+    timer ??= setTimeout(flush, 300);
   }, [storageKey, value]);
   return [value, setValue];
 }

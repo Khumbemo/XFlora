@@ -28,12 +28,21 @@ export function parseDate(d) {
   return new Date(d);
 }
 
+// Building a date formatter is slow, so each one is made once per language.
+const formatters = new Map();
+function format(date, kind, options) {
+  if (Number.isNaN(date.getTime())) return 'Invalid Date';
+  const key = `${LOCALE} ${kind}`;
+  if (!formatters.has(key)) formatters.set(key, new Intl.DateTimeFormat(LOCALE, options));
+  return formatters.get(key).format(date);
+}
+
 export function fmtDate(d) {
-  return parseDate(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
+  return format(parseDate(d), 'day', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 export function monthName(i) {
-  return new Date(2026, i, 1).toLocaleDateString(LOCALE, { month: 'short' });
+  return format(new Date(2026, i, 1), 'month', { month: 'short' });
 }
 
 export function toISODate(d) {

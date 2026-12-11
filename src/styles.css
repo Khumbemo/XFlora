@@ -293,12 +293,11 @@ h3 { font-weight: 700; font-size: 1.15rem; }
 html, :root { background: #14180f; }
 body { background: transparent; }
 .app { background: transparent; position: relative; }
-.app::before, .app::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
-.app::before { z-index: -2; background: #1d2a17 var(--wallpaper) center / cover no-repeat; transition: background-image .4s; }
-.app::after {
-  z-index: -1;
-  background:
-    linear-gradient(180deg, rgba(10, 14, 8, .12) 0%, rgba(10, 14, 8, .28) 50%, rgba(10, 14, 8, .42) 100%);
+.app::before { content: ""; position: fixed; inset: 0; pointer-events: none; }
+/* Photo and shading in one layer: a second full-screen layer makes phones drop frames. */
+.app::before {
+  z-index: -2; transition: background-image .4s;
+  background: linear-gradient(180deg, rgba(10, 14, 8, .12) 0%, rgba(10, 14, 8, .28) 50%, rgba(10, 14, 8, .42) 100%), #1d2a17 var(--wallpaper) center / cover no-repeat;
 }
 
 /* Glass bars so the photo shows through */
@@ -902,3 +901,6 @@ body { overflow-x: hidden; }
 .cal-grid button.noted::before { content: ''; position: absolute; left: 50%; bottom: 5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #d99a1c; }
 .cal-grid button.noted.dot::before { margin-left: 3px; }
 .cal-grid button.noted.dot::after { margin-left: -6px; }
+
+/* The fixed wallpaper keeps its own layer, so scrolling never repaints it. */
+.app::before { will-change: transform; }

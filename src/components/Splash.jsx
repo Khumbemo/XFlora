@@ -44,7 +44,7 @@ export default function Splash({ onReady, onDone }) {
     let frame;
     const photos = SEASONS.map(({ id }) => {
       const img = new Image();
-      img.src = `/wallpapers/${id}.jpg`;
+      img.src = `/wallpapers/small/${id}.webp`;
       return img.decode().catch(() => {});
     });
     Promise.race([Promise.all(photos), new Promise((r) => setTimeout(r, 2500))]).then(() => {
@@ -73,7 +73,7 @@ export default function Splash({ onReady, onDone }) {
 
       <div className="splash-flower" aria-hidden="true">
         {SEASONS.map((s) => (
-          <div key={s.id} className={`splash-petal ${s.corner}`} style={{ backgroundImage: `url(/wallpapers/${s.id}.jpg)` }} />
+          <div key={s.id} className={`splash-petal ${s.corner}`} style={{ backgroundImage: `url(/wallpapers/small/${s.id}.webp)` }} />
         ))}
         <div className="splash-core" />
       </div>

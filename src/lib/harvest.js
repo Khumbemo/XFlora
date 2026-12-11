@@ -3,9 +3,12 @@ import { byId } from '../data/flowers.js';
 
 export const CURRENCIES = ['USD', 'EUR', 'GBP', 'INR', 'CNY', 'JPY', 'KRW', 'BRL', 'ZAR', 'AUD', 'NZD', 'CAD', 'KES', 'NGN', 'MXN', 'CHF'];
 
+const moneyFormats = new Map();
 export function fmtMoney(n, currency = 'USD') {
   try {
-    return new Intl.NumberFormat(document.documentElement.lang || undefined, { style: 'currency', currency }).format(n || 0);
+    const key = `${document.documentElement.lang} ${currency}`;
+    if (!moneyFormats.has(key)) moneyFormats.set(key, new Intl.NumberFormat(document.documentElement.lang || undefined, { style: 'currency', currency }));
+    return moneyFormats.get(key).format(n || 0);
   } catch {
     return `${currency} ${(n || 0).toFixed(2)}`;
   }
