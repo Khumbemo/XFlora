@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Plus, Trash2, FileText, Printer, Pencil, Save, X, Copy, Check } from 'lucide-react';
-import { nextNumber, quoteTotals, linesFromOrder } from '../lib/shop.js';
+import { Plus, Trash2, FileText, Printer, Pencil, Save, X, Copy, Check, MessageCircle } from 'lucide-react';
+import { nextNumber, quoteTotals, linesFromOrder, awaitingPayment } from '../lib/shop.js';
 import { fmtMoney } from '../lib/harvest.js';
 import { fmtDate, toISODate, addDays } from '../lib/recommend.js';
 import { uid } from '../lib/store.js';
 import Logo from './Logo.jsx';
-import { printPage } from '../lib/native.js';
+import { printPage, openWhatsApp } from '../lib/native.js';
 import { useT } from '../i18n/index.jsx';
 
 const blank = (quotes, kind = 'quote') => ({
@@ -14,7 +14,7 @@ const blank = (quotes, kind = 'quote') => ({
 });
 
 // Quotes and invoices for weddings and events. Print or save as PDF from the browser.
-export default function Quotes({ quotes, setQuotes, orders, recipes, customers, settings, setSettings }) {
+export default function Quotes({ quotes, setQuotes, orders, setOrders, recipes, customers, settings, setSettings }) {
   const t = useT();
   const cur = settings.currency || 'USD';
   const [draft, setDraft] = useState(null);
@@ -48,8 +48,33 @@ export default function Quotes({ quotes, setQuotes, orders, recipes, customers, 
 
   // Turn an accepted quote into an invoice (new number, keeps the lines).
   const toInvoice = (q) => setQuotes((all) => [{ ...q, id: uid(), kind: 'invoice', number: nextNumber(all, 'invoice'), date: toISODate(new Date()), status: 'sent', fromQuote: q.number }, ...all.map((x) => (x.id === q.id ? { ...x, status: 'accepted' } : x))]);
+  const setDeposit = (id, paid) => setQuotes((all) => all.map((x) => (x.id === id ? { ...x, depositPaid: paid, depositDate: paid ? toISODate(new Date()) : '' } : x)));
   const setStatus = (id, status) => setQuotes((all) => all.map((x) => (x.id === id ? { ...x, status } : x)));
+  function markPaid(q) {
+    setStatus(q.id, 'paid');
+    // An invoice made from an order marks that order paid too, so the money counts once, in Orders.
+    if (q.orderId) setOrders((all) => all.map((o) => (o.id === q.orderId && !o.paid ? { ...o, paid: true, paidDate: toISODate(new Date()) } : o)));
+  }
   const remove = (id) => { if (window.confirm(t('quote.confirmDelete'))) setQuotes((all) => all.filter((x) => x.id !== id)); };
+
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  // The quote as a WhatsApp message, to the customer's number when the contact holds one.
+  function whatsapp(q) {
+    const tot = quoteTotals(q);
+    const text = [
+      `${t(q.kind === 'invoice' ? 'quote.invoice' : 'quote.quote')} ${q.number}${settings.farmName ? ` · ${settings.farmName}` : ''}`,
+      q.event,
+      '',
+      ...q.lines.map((l) => `${l.text} × ${l.qty} = ${fmtMoney(l.qty * l.price, cur)}`),
+      '',
+      tot.tax > 0 ? `${t('quote.taxLine', { pct: q.taxPct })}: ${fmtMoney(tot.tax, cur)}` : null,
+      `${t('quote.total')}: ${fmtMoney(tot.total, cur)}`,
+      tot.deposit > 0 ? cap(t('quote.depositAmt', { value: fmtMoney(tot.deposit, cur) })) : null,
+      q.kind === 'quote' && q.validUntil ? `${t('quote.validUntil')}: ${fmtDate(q.validUntil)}` : null,
+      q.notes ? `\n${q.notes}` : null,
+    ].filter((x) => x != null).join('\n');
+    openWhatsApp(q.contact, text);
+  }
 
   function print(q) {
     setPrinting(q);
@@ -150,12 +175,23 @@ export default function Quotes({ quotes, setQuotes, orders, recipes, customers, 
                 </div>
                 <span className="score">{fmtMoney(tot.total, cur)}</span>
               </div>
+              {tot.deposit > 0 && awaitingPayment(q) && (
+                <div className="small">
+                  {q.depositPaid
+                    ? <><b>{t('dep.balance', { value: fmtMoney(tot.balance, cur) })}</b> <span className="muted">· {t('dep.paidOn', { value: fmtMoney(tot.deposit, cur), date: fmtDate(q.depositDate) })}</span></>
+                    : <span className="muted">{t('quote.depositAmt', { value: fmtMoney(tot.deposit, cur) })}</span>}
+                </div>
+              )}
               <div className="row gap-sm wrap">
                 <button className="btn ghost sm" onClick={() => print(q)}><Printer size={15} /> {t('quote.print')}</button>
+                <button className="btn ghost sm" onClick={() => whatsapp(q)}><MessageCircle size={15} /> {t('quote.whatsapp')}</button>
                 <button className="btn ghost sm" onClick={() => setDraft({ ...q, taxPct: String(q.taxPct), depositPct: String(q.depositPct) })}><Pencil size={15} /> {t('rec.editBtn')}</button>
                 {q.kind === 'quote' && q.status !== 'accepted' && <button className="btn ghost sm" onClick={() => toInvoice(q)}><Check size={15} /> {t('quote.accept')}</button>}
                 {q.kind === 'quote' && q.status === 'draft' && <button className="btn ghost sm" onClick={() => setStatus(q.id, 'sent')}>{t('quote.markSent')}</button>}
-                {q.kind === 'invoice' && q.status !== 'paid' && <button className="btn ghost sm" onClick={() => setStatus(q.id, 'paid')}><Check size={15} /> {t('quote.markPaid')}</button>}
+                {tot.deposit > 0 && awaitingPayment(q) && (q.depositPaid
+                  ? <button className="btn ghost sm" onClick={() => setDeposit(q.id, false)}>{t('dep.undo')}</button>
+                  : <button className="btn ghost sm" onClick={() => setDeposit(q.id, true)}><Check size={15} /> {t('dep.received')}</button>)}
+                {q.kind === 'invoice' && q.status !== 'paid' && <button className="btn ghost sm" onClick={() => markPaid(q)}><Check size={15} /> {t('quote.markPaid')}</button>}
                 <button className="btn ghost sm danger-text" onClick={() => remove(q.id)}><Trash2 size={15} /> {t('common.delete')}</button>
               </div>
             </div>

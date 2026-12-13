@@ -8,7 +8,7 @@ import { useT } from '../i18n/index.jsx';
 import YearReport from './YearReport.jsx';
 
 // Harvest & sales log: record stems cut and sold per flower, see monthly totals.
-export default function Harvest({ date, plan, harvests, setHarvests, settings, expenses = [] }) {
+export default function Harvest({ date, preset, plan, harvests, setHarvests, settings, expenses = [], orders = [] }) {
   const t = useT();
   const cur = settings.currency || 'USD';
   const now = new Date();
@@ -21,6 +21,8 @@ export default function Harvest({ date, plan, harvests, setHarvests, settings, e
     setForm((f) => ({ ...f, date }));
     setView({ y, m: m - 1 });
   }, [date]);
+  // Opened from a planting's "Log harvest" button: that flower is filled in.
+  useEffect(() => { if (preset) setForm((f) => ({ ...f, flowerId: preset.flowerId })); }, [preset]);
   const [err, setErr] = useState('');
   const [period, setPeriod] = useState('month');
   const sum = useMemo(() => monthSummary(harvests, view.y, view.m), [harvests, view]);
@@ -66,7 +68,7 @@ export default function Harvest({ date, plan, harvests, setHarvests, settings, e
         <button className={period === 'year' ? 'on' : ''} onClick={() => setPeriod('year')}>{t('report.year')}</button>
       </div>
 
-      {period === 'year' ? <YearReport harvests={harvests} settings={settings} expenses={expenses} /> : (<>
+      {period === 'year' ? <YearReport harvests={harvests} settings={settings} expenses={expenses} orders={orders} /> : (<>
       <div className="card month-nav">
         <button className="icon-btn round" aria-label={t('h.prev')} onClick={() => shift(-1)}><ChevronLeft size={18} /></button>
         <strong>{monthName(view.m)} {view.y}</strong>

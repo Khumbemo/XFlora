@@ -14,6 +14,11 @@ export function fmtMoney(n, currency = 'USD') {
   }
 }
 
+// Money from customer orders marked paid, for dates starting with `prefix` ("2026-12" or "2026-").
+export const orderIncome = (orders = [], prefix) => orders
+  .filter((o) => o.paid && o.paidDate?.startsWith(prefix))
+  .reduce((s, o) => s + (Number(o.price) || 0), 0);
+
 export const entryTotal = (h) => (Number(h.sold) || 0) * (Number(h.price) || 0);
 
 // Totals for one month (month is 0-11), with a per-flower breakdown sorted by revenue.

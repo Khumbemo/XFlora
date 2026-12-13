@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Sun, Cloud, CloudRain, CloudSnow, CloudFog, CloudLightning, Snowflake, Thermometer, Droplets, MapPin, RefreshCw, ThumbsUp } from 'lucide-react';
-import { forecast, sky, advice } from '../lib/weather.js';
+import { forecast, sky, advice, atRisk } from '../lib/weather.js';
+import { byId } from '../data/flowers.js';
 import { fmtDate, parseDate } from '../lib/recommend.js';
 import { useT } from '../i18n/index.jsx';
 
@@ -8,7 +9,7 @@ const ICONS = { sun: Sun, cloud: Cloud, rain: CloudRain, snow: CloudSnow, fog: C
 const LEVEL_ICON = { bad: Snowflake, warn: Thermometer, info: Droplets, ok: ThumbsUp };
 
 // 7-day forecast with frost, heat and rain advice, on the Calendar screen.
-export default function Weather({ settings, goTo }) {
+export default function Weather({ settings, goTo, plan = [] }) {
   const t = useT();
   const loc = settings.location;
   const [days, setDays] = useState(null);
@@ -61,7 +62,13 @@ export default function Weather({ settings, goTo }) {
           {tips.map((a) => {
             const Icon = LEVEL_ICON[a.level];
             const vars = a.vars?.date ? { ...a.vars, date: fmtDate(a.vars.date) } : a.vars;
-            return <p key={a.key} className={`wx-tip ${a.level}`}><Icon size={16} /> {t(a.key, vars)}</p>;
+            const hit = atRisk(a.key, plan, byId);
+            return (
+              <div key={a.key} className={`wx-tip ${a.level}`}>
+                <p><Icon size={16} /> {t(a.key, vars)}</p>
+                {hit.length > 0 && <p className="small wx-risk">{t('wx.atRisk', { names: hit.slice(0, 4).join(', ') + (hit.length > 4 ? ` +${hit.length - 4}` : '') })}</p>}
+              </div>
+            );
           })}
         </>
       )}

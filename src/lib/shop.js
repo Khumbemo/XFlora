@@ -1,7 +1,7 @@
 // Shop helpers: customers, cooler stock, expenses, pricing, quotes and the colour finder.
 import { byId } from '../data/flowers.js';
 import { addDays, parseDate, toISODate } from './recommend.js';
-import { orderNeeds } from './forecast.js';
+import { orderNeeds, stemForecast } from './forecast.js';
 
 const DAY = 86400000;
 const norm = (s) => (s || '').trim().toLowerCase();
@@ -39,10 +39,55 @@ export function coolerStatus(batch, today = new Date()) {
   return { age, left, sellBy: addDays(batch.cutDate, sellBy), state: left < 0 ? 'past' : left <= 1 ? 'soon' : 'fresh' };
 }
 
+// Takes an order's recipe stems out of the cooler, oldest cut first.
+// Returns the new cooler and the batches taken, so they can be put back if the order is reopened.
+export function takeOrderStems(cooler, need) {
+  const taken = [];
+  let next = cooler.map((b) => ({ ...b }));
+  Object.entries(need).forEach(([flowerId, n]) => {
+    let left = n;
+    next.filter((b) => b.flowerId === flowerId && Number(b.stems) > 0)
+      .sort((a, b) => a.cutDate.localeCompare(b.cutDate))
+      .forEach((b) => {
+        const take = Math.min(left, Number(b.stems));
+        if (take <= 0) return;
+        b.stems = Number(b.stems) - take; left -= take;
+        taken.push({ flowerId, stems: take, cutDate: b.cutDate });
+      });
+  });
+  next = next.filter((b) => b.stems > 0);
+  return { cooler: next, taken };
+}
+
 export function coolerTotals(cooler) {
   const tot = {};
   cooler.forEach((b) => { if (Number(b.stems) > 0) tot[b.flowerId] = (tot[b.flowerId] || 0) + Number(b.stems); });
   return tot;
+}
+
+// Stems that open orders due in the next `days` days need, against the cooler and the
+// stems the beds should give in that time. Orders without a recipe cannot be counted.
+export function stemsNeeded(orders, recipes, cooler, plan, hemisphere, days = 7, today = new Date()) {
+  const from = toISODate(today), to = toISODate(addDays(today, days - 1));
+  const due = orders.filter((o) => o.status !== 'done' && o.due >= from && o.due <= to);
+  const need = {}, firstDue = {};
+  due.forEach((o) => Object.entries(orderNeeds(o, recipes)).forEach(([id, n]) => {
+    need[id] = (need[id] || 0) + n;
+    if (!firstDue[id] || o.due < firstDue[id]) firstDue[id] = o.due;
+  }));
+  const inCooler = coolerTotals(cooler);
+  // Bed stems from the weekly forecast, counting only the part of each week inside the window.
+  const start = parseDate(from), end = addDays(start, days);
+  const growing = {};
+  stemForecast(plan, hemisphere, Math.ceil(days / 7) + 1, today).weeks.forEach((w) => {
+    const overlap = (Math.min(end, addDays(w.start, 7)) - Math.max(start, w.start)) / DAY;
+    if (overlap > 0) Object.entries(w.byFlower).forEach(([id, n]) => { growing[id] = (growing[id] || 0) + (n * overlap) / 7; });
+  });
+  const rows = Object.entries(need).filter(([id, n]) => byId[id] && n > 0).map(([id, n]) => {
+    const cool = inCooler[id] || 0, grow = Math.round(growing[id] || 0);
+    return { flowerId: id, flower: byId[id], need: n, cooler: cool, growing: grow, short: Math.max(0, n - cool - grow), firstDue: firstDue[id] };
+  }).sort((a, b) => b.short - a.short || a.firstDue.localeCompare(b.firstDue));
+  return { rows, noRecipe: due.filter((o) => !recipes.some((r) => r.id === o.recipeId)).length, orders: due.length };
 }
 
 // ---------- Expenses ----------
@@ -86,6 +131,19 @@ export function quoteTotals(q) {
   const total = subtotal + tax;
   const deposit = total * ((Number(q.depositPct) || 0) / 100);
   return { subtotal, tax, total, deposit, balance: total - deposit };
+}
+
+// Documents still waiting for money: an invoice not yet paid, or a quote not yet accepted
+// (an accepted quote has become an invoice, which carries on from there).
+export const awaitingPayment = (q) => q.status !== 'paid' && !(q.kind === 'quote' && q.status === 'accepted');
+
+// Balances to collect: deposit received, rest not paid, and the order due within `days` (or late).
+export function balancesDue(quotes, orders, days = 7, today = new Date()) {
+  const to = toISODate(addDays(today, days));
+  return quotes.filter((q) => q.depositPaid && awaitingPayment(q) && q.orderId).map((q) => {
+    const o = orders.find((x) => x.id === q.orderId);
+    return o && !o.paid && o.due <= to ? { quote: q, order: o, balance: quoteTotals(q).balance } : null;
+  }).filter(Boolean).sort((a, b) => a.order.due.localeCompare(b.order.due));
 }
 
 // Start a quote from an order (recipe lines, or one line for the order's price).

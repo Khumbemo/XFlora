@@ -120,8 +120,8 @@ export default function Today({ openPlan, ...shared }) {
         </section>
       )}
 
-      <Weather settings={settings} goTo={goTo} />
-      <OrdersSoon orders={orders} customers={customers} goTo={goTo} settings={settings} />
+      <Weather settings={settings} goTo={goTo} plan={plan} />
+      <OrdersSoon orders={orders} customers={customers} quotes={shared.quotes} goTo={goTo} settings={settings} />
       <Reminders plan={plan} setPlan={setPlan} settings={settings} setSettings={setSettings} />
 
       <section>

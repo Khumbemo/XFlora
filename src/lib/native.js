@@ -17,6 +17,25 @@ export async function saveFile(name, type, text) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+// Opens a web link outside the app: WhatsApp, maps and so on. Inside the store apps the
+// link leaves the app's own page, which hands it to the phone; in a browser it opens a new tab.
+export function openLink(url) {
+  if (Capacitor.isNativePlatform()) window.location.href = url;
+  else window.open(url, '_blank', 'noopener');
+}
+
+// A phone number as WhatsApp wants it (digits with country code), or '' if it does not look like one.
+export function phoneDigits(text) {
+  const d = (text || '').replace(/[^\d+]/g, '').replace(/^\+/, '');
+  return /^\d{8,15}$/.test(d) ? d : '';
+}
+
+// A Google Maps search for an address.
+export const mapLink = (address) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+
+// Opens WhatsApp with a ready message, to that number when there is one.
+export const openWhatsApp = (phone, text) => openLink(`https://wa.me/${phoneDigits(phone)}?text=${encodeURIComponent(text)}`);
+
 // Resolves when the print dialog is closed.
 export async function printPage() {
   if (!Native) { window.print(); return; }

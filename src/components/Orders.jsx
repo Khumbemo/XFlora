@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Plus, Trash2, ClipboardList, Check, RotateCcw, Flower2, LayoutGrid } from 'lucide-react';
+import { Plus, Trash2, ClipboardList, Check, RotateCcw, Flower2, LayoutGrid, Coins, Undo2, Refrigerator, MapPin } from 'lucide-react';
+import StemsNeeded from './StemsNeeded.jsx';
+import Deliveries from './Deliveries.jsx';
+import { takeOrderStems } from '../lib/shop.js';
+import { openLink, mapLink } from '../lib/native.js';
 import { bloomOn } from '../lib/farm.js';
 import { addDays, fmtDate, toISODate } from '../lib/recommend.js';
 import { fmtMoney } from '../lib/harvest.js';
@@ -10,10 +14,10 @@ import { useT } from '../i18n/index.jsx';
 
 export const ORDER_KINDS = ['wedding', 'event', 'bouquet', 'subscription', 'market', 'wholesale', 'other'];
 
-const blank = () => ({ customer: '', due: toISODate(addDays(new Date(), 14)), kind: 'bouquet', stems: '', price: '', contact: '', notes: '', recipeId: '', qty: '1' });
+const blank = () => ({ customer: '', due: toISODate(addDays(new Date(), 14)), kind: 'bouquet', stems: '', price: '', contact: '', address: '', notes: '', recipeId: '', qty: '1' });
 
 // Customer orders, each showing what will be in bloom on its due date.
-export default function Orders({ orders, setOrders, plan, settings, recipes = [], customers = [] }) {
+export default function Orders({ orders, setOrders, plan, settings, recipes = [], customers = [], cooler = [], setCooler }) {
   const t = useT();
   const cur = settings.currency || 'USD';
   const [form, setForm] = useState(blank);
@@ -39,12 +43,22 @@ export default function Orders({ orders, setOrders, plan, settings, recipes = []
       id: uid(), customer: form.customer.trim(), customerId: customers.find((c) => c.name.toLowerCase() === form.customer.trim().toLowerCase())?.id || '', due: form.due, kind: form.kind,
       stems: Math.max(0, Math.round(Number(form.stems) || 0)) || stemsFromRecipe, price: Math.max(0, Number(form.price) || 0) || suggested,
       recipeId: recipe ? recipe.id : '', qty: recipe ? qty : 0,
-      contact: form.contact.trim(), notes: form.notes.trim(), status: 'open',
+      contact: form.contact.trim(), address: form.address.trim(), notes: form.notes.trim(), status: 'open',
     }]);
     setForm(blank());
   }
   const update = (id, patch) => setOrders((o) => o.map((x) => (x.id === id ? { ...x, ...patch } : x)));
   const remove = (id) => setOrders((o) => o.filter((x) => x.id !== id));
+  // Done: the recipe's stems leave the cooler. Reopened: they go back with their cut dates.
+  function finish(o) {
+    const { cooler: next, taken } = takeOrderStems(cooler, orderNeeds(o, recipes));
+    if (taken.length) setCooler(next);
+    update(o.id, { status: 'done', coolerTaken: taken });
+  }
+  function reopen(o) {
+    if (o.coolerTaken?.length) setCooler((c) => [...c, ...o.coolerTaken.map((b) => ({ id: uid(), ...b }))]);
+    update(o.id, { status: 'open', coolerTaken: [] });
+  }
   const field = (k) => ({ value: form[k], onChange: (e) => setForm((f) => ({ ...f, [k]: e.target.value })) });
 
   return (
@@ -64,6 +78,7 @@ export default function Orders({ orders, setOrders, plan, settings, recipes = []
         <div className="form">
           <label>{t('orders.stems')}<input type="number" min="0" inputMode="numeric" {...field('stems')} /></label>
           <label>{t('gallery.contact')}<input maxLength={80} {...field('contact')} /></label>
+          <label>{t('orders.address')}<input maxLength={200} {...field('address')} /></label>
           {recipes.length > 0 && (<>
             <label>{t('rec.recipe')}
               <select {...field('recipeId')}>
@@ -79,6 +94,9 @@ export default function Orders({ orders, setOrders, plan, settings, recipes = []
         {err && <p className="small error-text">{err}</p>}
         <button className="btn"><Plus size={18} /> {t('common.add')}</button>
       </form>
+
+      <Deliveries orders={orders} customers={customers} />
+      <StemsNeeded orders={orders} recipes={recipes} cooler={cooler} plan={plan} settings={settings} />
 
       <div className="row">
         <h3 className="grow strong-on-photo">{t('orders.open', { n: open.length, value: fmtMoney(openValue, cur) })}</h3>
@@ -96,6 +114,7 @@ export default function Orders({ orders, setOrders, plan, settings, recipes = []
               <div className="row">
                 <div className="grow">
                   <strong>{o.customer}</strong> <span className="badge">{t(`orderKind.${o.kind}`)}</span>
+                  {o.paid && <> <span className="badge">{t('orders.paid')}</span></>}
                   <div className="muted small">
                     {late ? t('orders.late', { date: fmtDate(o.due) }) : t('orders.dueOn', { date: fmtDate(o.due) })}
                     {o.stems > 0 && <> · {t('orders.stemsN', { n: o.stems })}</>}
@@ -104,7 +123,9 @@ export default function Orders({ orders, setOrders, plan, settings, recipes = []
                   </div>
                 </div>
               </div>
+              {o.address && <button className="link small" onClick={() => openLink(mapLink(o.address))}><MapPin size={13} /> {o.address}</button>}
               {o.notes && <p className="pre small">{o.notes}</p>}
+              {o.coolerTaken?.length > 0 && <div className="small muted"><Refrigerator size={13} /> {t('orders.fromCooler', { n: o.coolerTaken.reduce((s, b) => s + b.stems, 0) })}</div>}
               {o.recipeId && recipes.some((r) => r.id === o.recipeId) && (
                 <div className="small">
                   <b>{t('rec.orderLine', { n: o.qty, name: recipes.find((r) => r.id === o.recipeId).name })}</b>{' '}
@@ -127,8 +148,11 @@ export default function Orders({ orders, setOrders, plan, settings, recipes = []
               )}
               <div className="row gap">
                 {o.status === 'done'
-                  ? <button className="btn ghost sm" onClick={() => update(o.id, { status: 'open' })}><RotateCcw size={16} /> {t('orders.reopen')}</button>
-                  : <button className="btn ghost sm" onClick={() => update(o.id, { status: 'done' })}><Check size={16} /> {t('orders.markDone')}</button>}
+                  ? <button className="btn ghost sm" onClick={() => reopen(o)}><RotateCcw size={16} /> {t('orders.reopen')}</button>
+                  : <button className="btn ghost sm" onClick={() => finish(o)}><Check size={16} /> {t('orders.markDone')}</button>}
+                {o.price > 0 && (o.paid
+                  ? <button className="btn ghost sm" onClick={() => update(o.id, { paid: false, paidDate: '' })}><Undo2 size={16} /> {t('orders.unpaid')}</button>
+                  : <button className="btn ghost sm" onClick={() => update(o.id, { paid: true, paidDate: today })}><Coins size={16} /> {t('orders.markPaid')}</button>)}
                 <button className="btn ghost sm danger-text" onClick={() => remove(o.id)}><Trash2 size={16} /> {t('common.delete')}</button>
               </div>
             </div>

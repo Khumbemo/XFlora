@@ -62,6 +62,21 @@ export function sky(code) {
   return 'cloud';
 }
 
+// Plantings in the ground that a warning affects. Frost: crops not sown in autumn are treated
+// as frost-tender. Heat: seedlings and crops being cut. Rain: crops being cut.
+const AUTUMN = [9, 10, 11];
+export function atRisk(key, plan, byId) {
+  const inGround = plan.filter((p) => ['sown', 'growing', 'harvesting'].includes(p.status) && byId[p.flowerId]);
+  const hit = inGround.filter((p) => {
+    const f = byId[p.flowerId];
+    if (key === 'wx.frost') return !f.sow.some((m) => AUTUMN.includes(m));
+    if (key === 'wx.heat') return p.status === 'sown' || p.status === 'harvesting';
+    if (key === 'wx.rain') return p.status === 'harvesting';
+    return false;
+  });
+  return [...new Set(hit.map((p) => byId[p.flowerId].name + (p.bed ? ` (${p.bed})` : '')))];
+}
+
 // Grower advice for the coming week. Each item: [key, vars].
 export function advice(days) {
   const out = [];

@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Scissors, ShoppingBag, Coins, Trophy, FileDown, Printer, Percent, Wallet, TrendingUp } from 'lucide-react';
 import { monthName } from '../lib/recommend.js';
-import { yearSummary, harvestCSV, fmtMoney } from '../lib/harvest.js';
+import { yearSummary, harvestCSV, fmtMoney, orderIncome } from '../lib/harvest.js';
 import { saveFile, printPage } from '../lib/native.js';
 import { useT } from '../i18n/index.jsx';
 import { expensesFor } from '../lib/shop.js';
 
 // Year report: monthly revenue, best sellers and sell-through, with CSV and print/PDF export.
-export default function YearReport({ harvests, settings, expenses = [] }) {
+export default function YearReport({ harvests, settings, expenses = [], orders = [] }) {
   const t = useT();
   const cur = settings.currency || 'USD';
   const [year, setYear] = useState(new Date().getFullYear());
@@ -15,6 +15,7 @@ export default function YearReport({ harvests, settings, expenses = [] }) {
   const maxRev = Math.max(1, ...sum.months.map((m) => m.revenue));
   const maxCut = Math.max(1, ...sum.months.map((m) => m.cut));
   const useRevenue = sum.revenue > 0;
+  const fromOrders = useMemo(() => orderIncome(orders, `${year}-`), [orders, year]);
   const spent = useMemo(() => expensesFor(expenses, `${year}-`).total, [expenses, year]);
 
   function exportCSV() {
@@ -30,7 +31,7 @@ export default function YearReport({ harvests, settings, expenses = [] }) {
         <button className="icon-btn round" aria-label={t('report.nextYear')} onClick={() => setYear((y) => y + 1)}><ChevronRight size={18} /></button>
       </div>
 
-      {sum.entries.length === 0 ? (
+      {sum.entries.length === 0 && !fromOrders ? (
         <div className="empty-state"><Scissors size={36} strokeWidth={1.5} /><p>{t('report.empty', { year })}</p></div>
       ) : (<>
         <div className="stat-grid">
@@ -39,7 +40,8 @@ export default function YearReport({ harvests, settings, expenses = [] }) {
           <div className="card stat"><Percent size={20} /><b>{sum.sellThrough}%</b><span>{t('report.sellThrough')}</span></div>
           <div className="card stat"><Coins size={20} /><b className="money">{fmtMoney(sum.revenue, cur)}</b><span>{t('h.revenue')}</span></div>
           {spent > 0 && <div className="card stat"><Wallet size={20} /><b className="money">{fmtMoney(spent, cur)}</b><span>{t('exp.spent')}</span></div>}
-          {spent > 0 && <div className={`card stat ${sum.revenue - spent < 0 ? 'alert' : ''}`}><TrendingUp size={20} /><b className="money">{fmtMoney(sum.revenue - spent, cur)}</b><span>{t('exp.profit')}</span></div>}
+          {fromOrders > 0 && <div className="card stat"><Coins size={20} /><b className="money">{fmtMoney(fromOrders, cur)}</b><span>{t('orders.paidIncome')}</span></div>}
+          {spent > 0 && <div className={`card stat ${sum.revenue + fromOrders - spent < 0 ? 'alert' : ''}`}><TrendingUp size={20} /><b className="money">{fmtMoney(sum.revenue + fromOrders - spent, cur)}</b><span>{t('exp.profit')}</span></div>}
         </div>
 
         <div className="card">

@@ -1,6 +1,7 @@
 // Beds, seed stock and customer orders: helpers that join them to the planting plan.
 import { FLOWERS, byId } from '../data/flowers.js';
 import { addDays, catalogMonth, followOnSuggestions, parseDate, toISODate } from './recommend.js';
+import { uid } from './store.js';
 
 const active = (plan) => plan.filter((p) => p.status !== 'done' && byId[p.flowerId]);
 
@@ -39,6 +40,30 @@ export function stockStatus(stock, plan) {
   return Object.values(rows)
     .map((r) => ({ ...r, left: r.have - r.need, short: r.need > r.have }))
     .sort((a, b) => Number(b.short) - Number(a.short) || a.flower.name.localeCompare(b.flower.name));
+}
+
+// Moving a planting out of "planned" takes its quantity from seed stock (oldest stock first);
+// moving it back to "planned" returns what was taken. Returns the new { stock, used }.
+export function takeFromStock(stock, planting, nextStatus) {
+  const was = planting.status === 'planned', now = nextStatus === 'planned';
+  if (was && !now && Number(planting.qty) > 0 && !planting.stockUsed) {
+    let left = Number(planting.qty), used = 0;
+    const next = stock.map((s) => {
+      if (s.flowerId !== planting.flowerId || left <= 0) return s;
+      const take = Math.min(left, Number(s.qty) || 0);
+      left -= take; used += take;
+      return { ...s, qty: (Number(s.qty) || 0) - take };
+    });
+    return { stock: next, used };
+  }
+  if (!was && now && planting.stockUsed > 0) {
+    let back = false;
+    const next = stock.map((s) => (!back && s.flowerId === planting.flowerId ? ((back = true), { ...s, qty: (Number(s.qty) || 0) + planting.stockUsed }) : s));
+    // The stock line was deleted meanwhile: give the seeds back as a new line.
+    if (!back) next.push({ id: uid(), flowerId: planting.flowerId, qty: planting.stockUsed, unit: 'seeds', source: '' });
+    return { stock: next, used: 0 };
+  }
+  return { stock, used: planting.stockUsed || 0 };
 }
 
 // What will be in bloom on an order's due date: from the user's own beds, then from the catalog.

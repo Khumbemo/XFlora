@@ -5,7 +5,7 @@ import Beds from './Beds.jsx';
 import Stock from './Stock.jsx';
 import Forecast from './Forecast.jsx';
 import { CareDetails } from './Care.jsx';
-import { bedNames, stockStatus } from '../lib/farm.js';
+import { bedNames, stockStatus, takeFromStock } from '../lib/farm.js';
 import { FLOWERS, FLOWERS_AZ, byId } from '../data/flowers.js';
 import { addDays, fmtDate, toISODate, followOnSuggestions } from '../lib/recommend.js';
 import Notes from './Notes.jsx';
@@ -39,6 +39,7 @@ export default function Plan({ date, onDate, openView, settings, plan, setPlan, 
   const [flowerId, setFlowerId] = useState(FLOWERS[0].id);
   const [bed, setBed] = useState('');
   const [showDone, setShowDone] = useState(false);
+  const [harvestFor, setHarvestFor] = useState(null);
 
   const follow = useMemo(() => Object.fromEntries(
     followOnSuggestions(plan, settings.hemisphere).map((x) => [x.planting.id, x])
@@ -46,6 +47,11 @@ export default function Plan({ date, onDate, openView, settings, plan, setPlan, 
 
   const update = (id, patch) => setPlan((p) => p.map((x) => (x.id === id ? { ...x, ...patch } : x)));
   const remove = (id) => setPlan((p) => p.filter((x) => x.id !== id));
+  function setStatus(p, status) {
+    const res = takeFromStock(stock, p, status);
+    if (res.stock !== stock) setStock(res.stock);
+    update(p.id, { status, stockUsed: res.used });
+  }
 
   const firstCut = (p) => toISODate(addDays(p.plantDate, byId[p.flowerId].daysToBloom));
   const listed = plan.filter((p) => byId[p.flowerId] && (showDone || p.status !== 'done'));
@@ -64,7 +70,7 @@ export default function Plan({ date, onDate, openView, settings, plan, setPlan, 
       </div>
 
       {view === 'notes' && <Notes date={date} scope={scope} setScope={setScope} notes={notes} setNotes={setNotes} addNote={addNote} />}
-      {view === 'harvest' && <Harvest date={date} plan={plan} harvests={harvests} setHarvests={setHarvests} settings={settings} expenses={expenses} />}
+      {view === 'harvest' && <Harvest date={date} preset={harvestFor} plan={plan} harvests={harvests} setHarvests={setHarvests} settings={settings} expenses={expenses} orders={orders} />}
       {view === 'beds' && <Beds date={date} beds={beds} setBeds={setBeds} plan={plan} setPlan={setPlan} settings={settings} addPlanting={addPlanting} />}
       {view === 'stock' && <Stock stock={stock} setStock={setStock} plan={plan} />}
       {view === 'forecast' && <Forecast plan={plan} settings={settings} orders={orders} recipes={recipes} />}
@@ -136,16 +142,21 @@ export default function Plan({ date, onDate, openView, settings, plan, setPlan, 
                 <div className="grow">
                   <strong>{f.name}</strong> <span className="badge">{t(`status.${p.status}`)}</span>
                   <div className="muted small">
-                    {p.bed && <>{p.bed} · </>}{p.qty > 0 && <>{t('plan.qtyN', { n: p.qty })} · </>}{t('plan.planted', { date: fmtDate(p.plantDate) })} · {t('plan.firstCut', { date: fmtDate(addDays(p.plantDate, f.daysToBloom)) })}
+                    {p.bed && <>{p.bed} · </>}{p.qty > 0 && <>{t('plan.qtyN', { n: p.qty })} · </>}{p.stockUsed > 0 && <>{t('plan.fromStock', { n: p.stockUsed })} · </>}{t('plan.planted', { date: fmtDate(p.plantDate) })} · {t('plan.firstCut', { date: fmtDate(addDays(p.plantDate, f.daysToBloom)) })}
                   </div>
                 </div>
                 {careOpen === p.id && <input className="qty-input" type="number" min="0" inputMode="numeric" value={p.qty || ''} placeholder={t('plan.qty')}
                   aria-label={t('plan.qty')} title={t('plan.qtyPh')} onChange={(e) => update(p.id, { qty: Math.max(0, Math.round(Number(e.target.value) || 0)) })} />}
-                <select value={p.status} aria-label="Status" onChange={(e) => update(p.id, { status: e.target.value })}>
+                <select value={p.status} aria-label="Status" onChange={(e) => setStatus(p, e.target.value)}>
                   {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
                 </select>
                 <button className="icon-btn" aria-label={t('common.more')} aria-expanded={careOpen === p.id} onClick={() => setCareOpen(careOpen === p.id ? null : p.id)}><ChevronDown size={18} className={`chev ${careOpen === p.id ? 'up' : ''}`} /></button>
               </div>
+              {p.status === 'harvesting' && (
+                <button className="btn ghost sm" onClick={() => { setHarvestFor({ flowerId: p.flowerId, at: Date.now() }); setView('harvest'); }}>
+                  <Scissors size={16} /> {t('plan.logHarvest')}
+                </button>
+              )}
               {p.status === 'planned' && p.qty > 0 && short.has(p.flowerId) && (
                 <div className="small warn-text"><TriangleAlert size={14} /> {t('stock.plantingShort')}</div>
               )}

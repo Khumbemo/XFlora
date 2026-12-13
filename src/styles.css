@@ -606,6 +606,16 @@ ul.plain { margin: 6px 0 0; padding-left: 20px; }
 .wx-rain { font-size: .66rem; color: #1d6fb8; font-weight: 700; }
 .wx-tip { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; font-size: .86rem; line-height: 1.4; }
 .wx-tip svg { flex: none; margin-top: 2px; }
+.wx-tip { flex-direction: column; gap: 2px; }
+.wx-tip > p { display: flex; gap: 8px; align-items: flex-start; margin: 0; }
+.wx-tip .wx-risk { padding-left: 24px; font-weight: 600; }
+.need-list li { display: block; margin: 6px 0; }
+.need-list svg { vertical-align: -2px; }
+.delivery { padding: 8px 0; border-top: 1px solid rgba(0, 0, 0, .08); }
+.delivery:first-child { border-top: 0; }
+.remind-row { margin: 6px 0; }
+.remind-row .btn { float: right; margin-left: 8px; }
+button.link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; text-align: left; display: inline-flex; gap: 4px; align-items: center; }
 .wx-tip.bad { background: #dbeafe; color: #1e3a8a; }
 .wx-tip.warn { background: var(--warn-soft, #fbf4dc); color: #7a4b00; }
 .wx-tip.info { background: #e0f2fe; color: #075985; }

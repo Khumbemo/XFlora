@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Plus, Trash2, Pencil, Save, X, Users, Phone, Mail, Gift, Heart, ClipboardList, Search } from 'lucide-react';
+import { Plus, Trash2, Pencil, Save, X, Users, Phone, Mail, Gift, Heart, ClipboardList, Search, MessageCircle } from 'lucide-react';
+import { openWhatsApp, phoneDigits } from '../lib/native.js';
 import { FLOWERS_AZ, byId } from '../data/flowers.js';
 import { customerOrders, upcomingDates } from '../lib/shop.js';
 import { fmtDate, parseDate } from '../lib/recommend.js';
@@ -43,7 +44,13 @@ export default function Customers({ customers, setCustomers, orders, settings })
           <h3><Gift size={18} /> {t('cust.soon')}</h3>
           <ul className="plain">
             {soon.map((s, i) => (
-              <li key={i}><b>{s.customer.name}</b> · {s.label} · {s.inDays === 0 ? t('rem.today') : t('cust.inDays', { n: s.inDays, date: fmtDate(s.date) })}
+              <li key={i} className="remind-row">
+                {phoneDigits(s.customer.phone) && (
+                  <button className="btn ghost sm" onClick={() => openWhatsApp(s.customer.phone, t('cust.waText', { name: s.customer.name, label: s.label, date: fmtDate(s.date) }))}>
+                    <MessageCircle size={15} /> {t('quote.whatsapp')}
+                  </button>
+                )}
+                <b>{s.customer.name}</b> · {s.label} · {s.inDays === 0 ? t('rem.today') : t('cust.inDays', { n: s.inDays, date: fmtDate(s.date) })}
                 {s.customer.favourites?.length > 0 && <span className="muted"> · {t('cust.likes', { names: s.customer.favourites.map((id) => byId[id]?.name).filter(Boolean).join(', ') })}</span>}
               </li>
             ))}
@@ -56,7 +63,7 @@ export default function Customers({ customers, setCustomers, orders, settings })
           <h3>{draft.id ? t('cust.edit') : t('cust.new')}</h3>
           <div className="form">
             <label>{t('orders.customer')} *<input maxLength={80} value={draft.name} onChange={(e) => setD({ name: e.target.value })} /></label>
-            <label>{t('cust.phone')}<input type="tel" maxLength={40} value={draft.phone} onChange={(e) => setD({ phone: e.target.value })} /></label>
+            <label>{t('cust.phone')}<input type="tel" maxLength={40} placeholder={t('cust.phonePh')} value={draft.phone} onChange={(e) => setD({ phone: e.target.value })} /></label>
             <label>{t('cust.email')}<input type="email" maxLength={120} value={draft.email} onChange={(e) => setD({ email: e.target.value })} /></label>
           </div>
           <label className="form-label">{t('cust.favourites')}</label>
