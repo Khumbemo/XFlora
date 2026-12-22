@@ -1,4 +1,4 @@
-// Guide photos (public/guide/<id>.webp): free-licence pictures from Wikimedia Commons, cropped and resized.
+// Guide photos (public/guide/<id>.webp): free-licence pictures from Wikimedia Commons and iNaturalist, cropped and resized.
 // The licences require showing the photographer and licence next to each photo.
 export const PHOTOS = {
   sunflower: { by: "Wilfredo Rodríguez (Wilfredor)", lic: "CC0", licUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en", page: "https://commons.wikimedia.org/wiki/File:Helianthus_annuus_%27Tiffany%27_in_the_Jardin_botanique_Roger-Van_den_Hende_1.jpg" },
@@ -218,4 +218,11 @@ export const PHOTOS = {
   anthracnose: { by: "Robert L. Anderson, USDA Forest Service, Bugwood.org", lic: "CC BY 3.0 us", licUrl: "https://creativecommons.org/licenses/by/3.0/us/deed.en", page: "https://commons.wikimedia.org/wiki/File:Apiognomonia_errabunda.jpg" },
   bacterialspot: { by: "Scot Nelson", lic: "CC0", licUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en", page: "https://commons.wikimedia.org/wiki/File:Bacterial_leaf_spot_of_pepper_(Capsicum_sp.)_(43614805831).jpg" },
   dampingoff: { by: "INAKAvillage211", lic: "CC BY-SA 3.0", licUrl: "https://creativecommons.org/licenses/by-sa/3.0", page: "https://commons.wikimedia.org/wiki/File:Pinus_taeda_seedling_damping_off.jpg" },
+  insv: { by: "Million Moments", lic: "CC BY-SA 3.0", licUrl: "https://creativecommons.org/licenses/by-sa/3.0", page: "https://commons.wikimedia.org/wiki/File:INSV.JPG" },
+  tulipbreak: { by: "Salicyna", lic: "CC BY-SA 4.0", licUrl: "https://creativecommons.org/licenses/by-sa/4.0", page: "https://commons.wikimedia.org/wiki/File:Tulip_breaking_virus_2016-04-22_8277.JPG" },
+  clematiswilt: { by: "Mark Richman (iNaturalist)", lic: "CC BY 4.0", licUrl: "https://creativecommons.org/licenses/by/4.0", page: "https://www.inaturalist.org/observations/386006639" },
+  tulipfire: { by: "Eric Schmidt (iNaturalist)", lic: "CC BY 4.0", licUrl: "https://creativecommons.org/licenses/by/4.0", page: "https://www.inaturalist.org/observations/213175713" },
+  blackrootrot: { by: "bjoerns", lic: "CC BY-SA 4.0", licUrl: "https://creativecommons.org/licenses/by-sa/4.0", page: "https://commons.wikimedia.org/wiki/File:Thielaviopsis_basicola,_Neudorf,_Duisburg,_Deutschland_imported_from_iNaturalist_photo_107924317.jpg" },
+  camelliablight: { by: "Lauren H (iNaturalist)", lic: "CC BY-SA 4.0", licUrl: "https://creativecommons.org/licenses/by-sa/4.0", page: "https://www.inaturalist.org/observations/393638732" },
+  cyclamenmite: { by: "Hardyplants", lic: "CC0", licUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en", page: "https://commons.wikimedia.org/wiki/File:Pepper_with_Cyclamen_Mite_damage.jpg" },
 };
