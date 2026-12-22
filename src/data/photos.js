@@ -214,4 +214,8 @@ export const PHOTOS = {
   voles: { by: "Original by Soebe, edited by Fashionslide", lic: "CC BY-SA 3.0", licUrl: "https://creativecommons.org/licenses/by-sa/3.0/", page: "https://commons.wikimedia.org/wiki/File:Bank_vole.jpg" },
   whitefly: { by: "Sanja565658", lic: "CC BY-SA 3.0", licUrl: "https://creativecommons.org/licenses/by-sa/3.0", page: "https://commons.wikimedia.org/wiki/File:Trialeurodes_vaporariorum_01.JPG" },
   whiterust: { by: "U.S. Customs and Border Protection", lic: "Public domain", licUrl: "", page: "https://commons.wikimedia.org/wiki/File:Chrysanthemum_white_rust.jpg" },
+  alternaria: { by: "Schlaghecken Josef", lic: "CC BY-SA 4.0", licUrl: "https://creativecommons.org/licenses/by-sa/4.0", page: "https://commons.wikimedia.org/wiki/File:Ipomea_batatas_-_Alternaria_-_Schlaghecken.jpg" },
+  anthracnose: { by: "Robert L. Anderson, USDA Forest Service, Bugwood.org", lic: "CC BY 3.0 us", licUrl: "https://creativecommons.org/licenses/by/3.0/us/deed.en", page: "https://commons.wikimedia.org/wiki/File:Apiognomonia_errabunda.jpg" },
+  bacterialspot: { by: "Scot Nelson", lic: "CC0", licUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en", page: "https://commons.wikimedia.org/wiki/File:Bacterial_leaf_spot_of_pepper_(Capsicum_sp.)_(43614805831).jpg" },
+  dampingoff: { by: "INAKAvillage211", lic: "CC BY-SA 3.0", licUrl: "https://creativecommons.org/licenses/by-sa/3.0", page: "https://commons.wikimedia.org/wiki/File:Pinus_taeda_seedling_damping_off.jpg" },
 };

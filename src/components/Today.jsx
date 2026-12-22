@@ -1,7 +1,9 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus, Check, ArrowRight, CalendarRange, Flower2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Check, ArrowRight, CalendarRange, Flower2, Globe2 } from 'lucide-react';
 import { recommend, yearCalendar, addDays, fmtDate, parseDate, toISODate, monthName } from '../lib/recommend.js';
 import { byId } from '../data/flowers.js';
+import { soilMatch } from '../data/soil.js';
+import { profileOf } from '../data/regions.js';
 import { useT } from '../i18n/index.jsx';
 import Reminders from './Reminders.jsx';
 import Weather from './Weather.jsx';
@@ -68,6 +70,13 @@ export default function Today({ openPlan, ...shared }) {
   const add = (id) => { addPlanting(id, dayKey); setAdded((a) => ({ ...a, [`${dayKey}:${id}`]: true })); };
 
   const top = rec.sowNow[0];
+  const region = useMemo(() => (settings.region ? profileOf(settings.region) : null), [settings.region]);
+  // 'work' or 'poor' when the farm's soil does not suit a flower; nothing when it does or is unknown.
+  const soilFit = (id) => {
+    if (!settings.soil && !settings.soilPh) return null;
+    const m = soilMatch(id, settings.soil, settings.soilPh);
+    return m === 'work' || m === 'poor' ? m : null;
+  };
 
   // Picking a day (or opening the plan from elsewhere) brings that day's plan into view.
   const planRef = useRef(null);
@@ -102,12 +111,16 @@ export default function Today({ openPlan, ...shared }) {
       {rec.sowNow.length > 0 && (
         <section>
           <h3>{t('today.plantNow', { n: rec.sowNow.length })}</h3>
+          {region && (
+            <p className="muted small region-line"><Globe2 size={14} /> {t('region.plannedFor', { place: region.name || t('region.custom'), zone: t(`zone.${region.zone}`) })}</p>
+          )}
           <div className="list">
             {(showAll ? rec.sowNow : rec.sowNow.slice(0, 4)).map(({ flower: f, harvest }) => (
               <div key={f.id} className="card row">
                 <div className="flower-dot"><Flower2 size={20} /></div>
                 <div className="grow">
                   <strong>{f.name}</strong>
+                  {soilFit(f.id) && <> <span className={`badge soil-${soilFit(f.id)}`}>{t(`soil.badge.${soilFit(f.id)}`)}</span></>}
                   <div className="muted small">{t('today.cutFrom', { date: fmtDate(harvest) })}</div>
                 </div>
                 <button className="btn ghost sm" disabled={isAdded(f.id)} onClick={() => add(f.id)}>

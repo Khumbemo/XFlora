@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { MapPin, Search, LocateFixed, X, Loader2 } from 'lucide-react';
-import { searchPlaces, hereLocation } from '../lib/weather.js';
+import { searchPlaces, hereLocation, elevationAt } from '../lib/weather.js';
+import { regionSettings, deviceZone } from '../data/regions.js';
 import { useT } from '../i18n/index.jsx';
 
-// Farm location for the weather card. Picking a place also sets the hemisphere.
+// Farm location for the weather card. Picking a place also sets the hemisphere, and the growing
+// region too when the region follows the farm location.
 export default function LocationPicker({ settings, setSettings }) {
   const t = useT();
   const [q, setQ] = useState('');
@@ -13,7 +15,10 @@ export default function LocationPicker({ settings, setSettings }) {
   const loc = settings.location;
 
   const pick = (place) => {
-    setSettings((s) => ({ ...s, location: place, hemisphere: place.lat < 0 ? 'south' : 'north' }));
+    setSettings((s) => {
+      const next = { ...s, location: place, hemisphere: place.lat < 0 ? 'south' : 'north' };
+      return s.region?.mode === 'farm' ? { ...next, ...regionSettings('farm', place) } : next;
+    });
     setResults(null); setQ('');
   };
 
@@ -32,7 +37,8 @@ export default function LocationPicker({ settings, setSettings }) {
     setBusy(true); setErr('');
     try {
       const p = await hereLocation();
-      pick({ ...p, name: t('wx.myLocation') });
+      const elev = await elevationAt(p);
+      pick({ ...p, elev, tz: deviceZone(), name: t('wx.myLocation') });
     } catch { setErr(t('wx.noGps')); } finally { setBusy(false); }
   }
 

@@ -67,7 +67,8 @@ export function recommend(date, hemisphere, plan = []) {
   const covered = coveredBloomMonths(plan);
   const planted = new Set(plan.filter((p) => p.status !== 'done').map((p) => p.flowerId));
 
-  const sowNow = FLOWERS.filter((f) => f.sow.includes(month))
+  // Flowers that only grow well in cool hill areas are left out in warm climates.
+  const sowNow = FLOWERS.filter((f) => !f.hills && f.sow.includes(month))
     .map((f) => {
       const harvest = addDays(d, f.daysToBloom);
       const gap = f.bloom.filter((m) => !covered.has(m)).length;
@@ -116,7 +117,7 @@ export function followOnSuggestions(plan, hemisphere) {
       const freeMonth = catalogMonth(bedFree.getMonth() + 1, hemisphere);
       // Anything sowable within 3 months of the bed freeing up.
       const lookahead = [0, 1, 2].map((k) => ((freeMonth - 1 + k) % 12) + 1);
-      const fits = (n) => n && n.id !== f.id && n.sow.some((m) => lookahead.includes(m));
+      const fits = (n) => n && !n.hills && n.id !== f.id && n.sow.some((m) => lookahead.includes(m));
       let candidates = f.next.map((id) => byId[id]).filter(fits);
       if (candidates.length === 0) candidates = FLOWERS.filter(fits);
       return { planting: p, flower: f, firstCut, bedFree, candidates: candidates.slice(0, 4) };
@@ -130,7 +131,7 @@ export function yearCalendar(hemisphere) {
     const m = catalogMonth(i + 1, hemisphere);
     return {
       label,
-      sow: FLOWERS.filter((f) => f.sow.includes(m)),
+      sow: FLOWERS.filter((f) => !f.hills && f.sow.includes(m)),
       cut: FLOWERS.filter((f) => f.bloom.includes(m)),
     };
   });

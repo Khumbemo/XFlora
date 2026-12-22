@@ -9,6 +9,7 @@ import { bedNames, stockStatus, takeFromStock } from '../lib/farm.js';
 import { FLOWERS, FLOWERS_AZ, byId } from '../data/flowers.js';
 import { addDays, fmtDate, toISODate, followOnSuggestions } from '../lib/recommend.js';
 import Notes from './Notes.jsx';
+import PlantProblems, { openProblems } from './PlantProblems.jsx';
 import { useT } from '../i18n/index.jsx';
 
 const STATUSES = ['planned', 'sown', 'growing', 'harvesting', 'done'];
@@ -23,7 +24,7 @@ const VIEWS = [
 ];
 
 // The plan for one calendar day: `date` is the selected day, onDate changes it.
-export default function Plan({ date, onDate, openView, settings, plan, setPlan, notes, setNotes, addNote, addPlanting, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, recipes, setRecipes, expenses = [] }) {
+export default function Plan({ date, onDate, openView, settings, plan, setPlan, notes, setNotes, addNote, addPlanting, harvests, setHarvests, beds, setBeds, stock, setStock, orders, setOrders, recipes, setRecipes, expenses = [], goTo }) {
   const [careOpen, setCareOpen] = useState(null);
   const t = useT();
   const [view, setView] = useState('plantings');
@@ -157,6 +158,9 @@ export default function Plan({ date, onDate, openView, settings, plan, setPlan, 
                   <Scissors size={16} /> {t('plan.logHarvest')}
                 </button>
               )}
+              {openProblems(p).length > 0 && careOpen !== p.id && (
+                <div className="small warn-text"><TriangleAlert size={14} /> {t('prob.openN', { n: openProblems(p).length })}</div>
+              )}
               {p.status === 'planned' && p.qty > 0 && short.has(p.flowerId) && (
                 <div className="small warn-text"><TriangleAlert size={14} /> {t('stock.plantingShort')}</div>
               )}
@@ -168,7 +172,8 @@ export default function Plan({ date, onDate, openView, settings, plan, setPlan, 
                   {fo.candidates.length ? fo.candidates.map((c) => c.name).join(', ') : t('plan.restOrManure')}
                 </div>
               )}
-              <CareDetails id={p.flowerId} />
+              <PlantProblems planting={p} update={update} onOpenGuide={(id) => goTo?.('threats', `threats:${id}`)} />
+              <CareDetails id={p.flowerId} settings={settings} onProblem={(id) => goTo?.('threats', `threats:${id}`)} />
               <div className="row gap wrap">
                 {fo?.candidates[0] && (
                   <button className="btn ghost sm" onClick={() => addPlanting(fo.candidates[0].id, toISODate(fo.bedFree), p.bed)}>

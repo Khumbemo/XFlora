@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { en } from './en.js';
 import { setDateLocale } from '../lib/recommend.js';
+import { loadGuideText, applyGuideText } from './guideText.js';
 
 export const LANGS = [
   { id: 'en', label: 'English', locale: 'en-GB' },
@@ -37,18 +38,25 @@ const I18nContext = createContext({ t: makeT(en), lang: 'en' });
 
 export function I18nProvider({ lang, children }) {
   const info = LANGS.find((l) => l.id === lang) || LANGS[0];
-  const [dict, setDict] = useState(() => cache[info.id] || en);
+  // The app's words and the guide's text arrive together, so a screen never mixes languages.
+  const [loaded, setLoaded] = useState(() => ({ dict: cache[info.id] || en, guide: null, lang: info.id === 'en' ? 'en' : null }));
   useEffect(() => {
     let live = true;
-    loadLang(info.id).then((d) => { if (live) setDict(d); }).catch(() => live && setDict(en));
+    Promise.all([loadLang(info.id), loadGuideText(info.id).catch(() => null)])
+      .then(([dict, guide]) => { if (live) setLoaded({ dict, guide, lang: info.id }); })
+      .catch(() => live && setLoaded({ dict: en, guide: null, lang: 'en' }));
     return () => { live = false; };
   }, [info.id]);
+  const { dict, guide } = loaded;
   const value = useMemo(() => {
+    applyGuideText(guide);
     setDateLocale(info.locale);
     document.documentElement.lang = info.id;
-    return { t: makeT(dict), lang: info.id };
-  }, [dict, info]);
+    return { t: makeT(dict), lang: loaded.lang || 'en' };
+  }, [dict, guide, info, loaded.lang]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
 export const useT = () => useContext(I18nContext).t;
+// The language whose words are on screen now (changes once its files have loaded).
+export const useLang = () => useContext(I18nContext).lang;

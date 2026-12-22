@@ -1,9 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useLayoutEffect, useRef, useState } from 'react';
 import { CalendarDays, ScanLine, Images, BookOpen, Store, Settings as SettingsIcon, CircleHelp } from 'lucide-react';
 import { useStored, uid } from './lib/store.js';
+import { applyClimate } from './data/climate.js';
 import { toISODate } from './lib/recommend.js';
 import { resolveTheme } from './data/themes.js';
-import { I18nProvider, useT } from './i18n/index.jsx';
+import { I18nProvider, useT, useLang } from './i18n/index.jsx';
 import Today from './components/Today.jsx';
 import Logo from './components/Logo.jsx';
 import Splash from './components/Splash.jsx';
@@ -38,11 +39,12 @@ const TABS = [
   { id: 'threats', key: 'nav.guide', Icon: BookOpen },
 ];
 
-const DEFAULT_SETTINGS = { hemisphere: 'north', apiKey: '', farmName: '', lang: 'en', theme: 'auto', currency: 'USD', notify: false };
+const DEFAULT_SETTINGS = { hemisphere: 'north', climate: 'temperate', apiKey: '', farmName: '', lang: 'en', theme: 'auto', currency: 'USD', notify: false };
 
 export default function App() {
   const [settings, setSettings] = useStored('settings', DEFAULT_SETTINGS);
   const s = { ...DEFAULT_SETTINGS, ...settings };
+  applyClimate(s.climate, s.highland);
   return (
     <I18nProvider lang={s.lang}>
       <AuthProvider>
@@ -94,6 +96,7 @@ function Gate({ settings, setSettings }) {
 
 function Shell({ settings, setSettings }) {
   const t = useT();
+  const lang = useLang();
   const [tab, setTab] = useState('today');
   const [sub, setSub] = useState(null);
   const [plan, setPlan] = useStored('plan', []);
@@ -191,7 +194,8 @@ function Shell({ settings, setSettings }) {
       </header>
 
       <main className="content" ref={mainRef}>
-        <Suspense fallback={null}>
+        {/* Changing the climate or language redraws the screens so every list uses the new months. */}
+        <Suspense key={tab === 'settings' ? `settings-${lang}` : `${settings.climate || 'temperate'}-${settings.highland ? 'h' : ''}-${lang}`} fallback={null}>
         {tab === 'today' && <Today {...shared} openPlan={sub?.plan ? sub : null} />}
         {tab === 'identify' && <Identify {...shared} />}
         {tab === 'shop' && <Shop key={sub || 'shop'} initialView={sub} {...shared} />}

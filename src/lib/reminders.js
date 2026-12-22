@@ -2,6 +2,7 @@
 // plus phone notifications and a calendar (.ics) export.
 import { saveFile } from './native.js';
 import { byId } from '../data/flowers.js';
+import { THREATS } from '../data/threats.js';
 import { addDays, toISODate, parseDate } from './recommend.js';
 
 const DAY = 86400000;
@@ -23,7 +24,26 @@ export function reminders(plan, today = new Date(), horizon = 14) {
     if (days > horizon) continue;
     out.push({ key: `${p.id}:${kind}:${toISODate(date)}`, kind, planting: p, flower: f, date, days });
   }
+  // Pest and disease checks logged on plantings that are still in the ground.
+  for (const p of plan) {
+    const f = byId[p.flowerId];
+    if (!f || p.status === 'done') continue;
+    for (const x of p.problems || []) {
+      if (x.resolved || !x.checkOn) continue;
+      const date = parseISO(x.checkOn);
+      const days = Math.round((startOfDay(date) - t0) / DAY);
+      if (days > horizon) continue;
+      const threat = THREATS.find((y) => y.id === x.threatId);
+      out.push({ key: `${p.id}:check:${x.id}:${x.checkOn}`, kind: 'check', planting: p, flower: f, problem: x, threat, date, days });
+    }
+  }
   return out.sort((a, b) => a.date - b.date);
+}
+
+// Notification / calendar title for one reminder.
+export function reminderTitle(r, t) {
+  if (r.kind === 'check') return t('notify.check', { problem: r.threat?.name || '', name: r.flower.name });
+  return t(r.kind === 'sow' ? 'notify.sow' : 'notify.cut', { name: r.flower.name });
 }
 
 export const notifySupported = () => typeof window !== 'undefined' && 'Notification' in window;
@@ -45,7 +65,7 @@ export async function notifyDue(plan, t) {
   if (!due.length) return;
   const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
   for (const r of due) {
-    const title = t(r.kind === 'sow' ? 'notify.sow' : 'notify.cut', { name: r.flower.name });
+    const title = reminderTitle(r, t);
     const opts = { body: r.planting.bed || r.flower.tip, icon: '/icon.svg', badge: '/icon.svg', tag: r.key };
     try {
       if (reg) await reg.showNotification(title, opts);
@@ -64,7 +84,7 @@ export function remindersICS(plan, t) {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//XFlora//Reminders//EN', 'CALSCALE:GREGORIAN'];
   for (const r of items) {
-    const title = t(r.kind === 'sow' ? 'notify.sow' : 'notify.cut', { name: r.flower.name }) + (r.planting.bed ? ` · ${r.planting.bed}` : '');
+    const title = reminderTitle(r, t) + (r.planting.bed ? ` · ${r.planting.bed}` : '');
     lines.push('BEGIN:VEVENT', `UID:${r.key}@xflora`, `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${ymd(r.date)}`, `DTEND;VALUE=DATE:${ymd(addDays(r.date, 1))}`,
       `SUMMARY:${esc(title)}`, `DESCRIPTION:${esc(r.flower.tip)}`,

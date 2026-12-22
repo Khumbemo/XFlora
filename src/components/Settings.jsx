@@ -9,7 +9,9 @@ import { makeCustomTheme } from '../lib/customTheme.js';
 import { notifySupported, askNotifyPermission, downloadICS } from '../lib/reminders.js';
 import { CURRENCIES } from '../lib/harvest.js';
 import { byId } from '../data/flowers.js';
+import { CLIMATES } from '../data/climate.js';
 import LocationPicker from './LocationPicker.jsx';
+import RegionPicker from './RegionPicker.jsx';
 import AccountTools from './AccountTools.jsx';
 import { THEMES, THEME_IDS, CREDITS, currentSeason } from '../data/themes.js';
 import { LANGS, useT } from '../i18n/index.jsx';
@@ -143,6 +145,12 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
                 <option value="south">{t('settings.south')}</option>
               </select>
             </label>
+            <label>{t('settings.climate')}
+              <select value={settings.climate || 'temperate'} onChange={(e) => set({ climate: e.target.value })}>
+                {CLIMATES.map((c) => <option key={c} value={c}>{t(`climate.${c}`)}</option>)}
+              </select>
+              <span className="muted small">{t(`climate.${settings.climate || 'temperate'}Help`)}</span>
+            </label>
             <label>{t('settings.currency')}
               <select value={settings.currency} onChange={(e) => set({ currency: e.target.value })}>
                 {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -150,6 +158,7 @@ export default function Settings({ settings, setSettings, plan, notes, harvests,
             </label>
           </div>
         </div>
+        <RegionPicker settings={settings} setSettings={setSettings} />
         <LocationPicker settings={settings} setSettings={setSettings} />
       </Group>
 

@@ -15,6 +15,8 @@ export async function searchPlaces(name, lang = 'en') {
     name: [r.name, r.admin1, r.country].filter(Boolean).join(', '),
     lat: Math.round(r.latitude * 100) / 100,
     lon: Math.round(r.longitude * 100) / 100,
+    elev: r.elevation == null ? null : Math.round(r.elevation),
+    tz: r.timezone || null,
   }));
 }
 
@@ -25,6 +27,19 @@ export function hereLocation() {
       (p) => resolve({ lat: Math.round(p.coords.latitude * 100) / 100, lon: Math.round(p.coords.longitude * 100) / 100 }),
       reject, { timeout: 15000, maximumAge: 3600000 });
   });
+}
+
+// Height above sea level (m) of a point, from Open-Meteo's elevation service; null if it fails.
+export async function elevationAt({ lat, lon }) {
+  try {
+    const url = new URL('https://api.open-meteo.com/v1/elevation');
+    url.searchParams.set('latitude', String(lat));
+    url.searchParams.set('longitude', String(lon));
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const e = (await res.json()).elevation?.[0];
+    return e == null ? null : Math.round(e);
+  } catch { return null; }
 }
 
 // 7 days of { date, min, max, rain, code }. Cached for 3 hours per place.

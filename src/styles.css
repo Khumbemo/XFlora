@@ -914,3 +914,35 @@ body { overflow-x: hidden; }
 
 /* The fixed wallpaper keeps its own layer, so scrolling never repaints it. */
 .app::before { will-change: transform; }
+
+/* Common problems on a flower card / flowers on a problem card: tappable chips. */
+.links { display: grid; gap: 6px; margin-top: 4px; }
+.links > b { display: inline-flex; align-items: center; gap: 6px; }
+.chip.hop { border: 0; cursor: pointer; font: inherit; font-size: .84rem; font-weight: 600; }
+.chip.hop.sev-high { background: #fde2e2; color: #9b1c1c; }
+.chip.hop.sev-medium { background: #fdf0d5; color: #8a5300; }
+.chip.hop.sev-low { background: #e8efe0; color: #3f5a1f; }
+
+/* Pest and disease log on a planting. */
+.problems { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #fdf0d5 55%, transparent); }
+.problems > .row b { display: inline-flex; align-items: center; gap: 6px; }
+.problem { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid rgba(0, 0, 0, .08); }
+.problem.faded { opacity: .6; }
+.link-btn { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+
+/* Region profile (Settings) and soil page (Guide) */
+.profile { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.profile-zone { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.profile-zone b { font-size: 1.05rem; }
+.profile dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: .9rem; }
+.profile dt { color: var(--muted); }
+.profile dd { margin: 0; }
+.soil-card.mine { outline: 2px solid var(--lime); }
+.error-text, .ok-text, .warn-text { display: flex; align-items: center; gap: 6px; }
+.chip.hop.green { cursor: pointer; }
+.region-line { display: flex; align-items: center; gap: 6px; margin: -4px 0 8px; }
+.badge.soil-work { background: #fff3d6; color: #8a5a00; }
+.badge.soil-poor { background: #fde2df; color: #9b2c22; }
+.ok-inline { color: #2f7a3f; }
+.warn-inline { color: #9a5b00; }
+.error-inline { color: #b3261e; }
